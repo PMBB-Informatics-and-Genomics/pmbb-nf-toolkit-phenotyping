@@ -3,5 +3,13 @@
   "bump-minor-pre-major": true,
   "include-v-in-tag": true,
   "include-component-in-tag": false,
-  "packages": {".": {"package-name": "pmbb-nf-toolkit-phenotyping", "extra-files": ["nextflow.config"]}}
+  "initial-version": "0.1.0",
+  "packages": {
+    ".": {
+      "package-name": "pmbb-nf-toolkit-phenotyping",
+      "extra-files": [
+        "nextflow.config"
+      ]
+    }
+  }
 }
