@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Split a long-format TSV into N chunk files partitioned by sample_ID.
+Split a long-format TSV into N chunk files partitioned by sample_id.
 
-All rows for a given sample_ID are guaranteed to stay in the same chunk.
+All rows for a given sample_id are guaranteed to stay in the same chunk.
 Chunks are written as chunk_001.tsv, chunk_002.tsv, … into --output_dir.
 
 Usage:
@@ -27,12 +27,12 @@ def parse_args():
     p.add_argument('--chunk_size',  type=int, required=True,
                    help='Maximum number of unique samples per chunk.')
     p.add_argument('--output_dir',  default='.',    help='Directory to write chunk files.')
-    p.add_argument('--sample_col',  default='sample_ID',
+    p.add_argument('--sample_col',  default='sample_id',
                    help='Name of the sample identifier column.')
     return p.parse_args()
 
 
-def split_samples(input_path, chunk_size, output_dir, sample_col='sample_ID'):
+def split_samples(input_path, chunk_size, output_dir, sample_col='sample_id'):
     """
     Read input_path, split by sample_col into chunks of up to chunk_size samples,
     write chunk files to output_dir.  Returns list of written file paths.

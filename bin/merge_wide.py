@@ -3,8 +3,8 @@
 Merge multiple wide-format TSV chunk files into a single output file.
 
 Each chunk file has one row per sample and the same set of columns
-(sample_ID plus phenotype columns).  Files are row-concatenated and
-sorted by sample_ID.  Missing columns in any chunk are filled with NaN.
+(sample_id plus phenotype columns).  Files are row-concatenated and
+sorted by sample_id.  Missing columns in any chunk are filled with NaN.
 
 Usage:
   merge_wide.py --inputs chunk_001.tsv chunk_002.tsv … --output merged.tsv
@@ -31,14 +31,14 @@ def parse_args():
     p.add_argument('--inputs', nargs='+', required=True,
                    help='Input TSV files (space-separated or shell-expanded glob).')
     p.add_argument('--output', required=True, help='Output merged TSV file.')
-    p.add_argument('--sort_by', default='sample_ID',
+    p.add_argument('--sort_by', default='sample_id',
                    help='Column to sort the output by.')
     p.add_argument('--no_sort', action='store_true',
                    help='Skip sorting (preserves concatenation order).')
     return p.parse_args()
 
 
-def merge_wide(input_files, output_path, sort_by='sample_ID', no_sort=False):
+def merge_wide(input_files, output_path, sort_by='sample_id', no_sort=False):
     """
     Concatenate wide-format TSVs row-wise.  Returns the merged DataFrame.
     """

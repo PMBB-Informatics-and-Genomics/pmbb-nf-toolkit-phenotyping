@@ -31,7 +31,7 @@ def _chunk(n_samples, start_id, cols):
     """Build a minimal wide-format chunk DataFrame."""
     rows = []
     for i in range(start_id, start_id + n_samples):
-        row = {'sample_ID': f'P{i:04d}'}
+        row = {'sample_id': f'P{i:04d}'}
         row.update(cols)
         rows.append(row)
     return pd.DataFrame(rows)
@@ -51,7 +51,7 @@ class TestMergeWide:
             _write_tsv(_chunk(5,  6, {'BMI_mean': '27.0'}), f2)
             merged = merge_wide([f1, f2], out)
             assert len(merged) == 10
-            assert set(merged['sample_ID']) == {f'P{i:04d}' for i in range(1, 11)}
+            assert set(merged['sample_id']) == {f'P{i:04d}' for i in range(1, 11)}
 
     def test_all_samples_present(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -73,7 +73,7 @@ class TestMergeWide:
             _write_tsv(_chunk(3, 4, {'X': '1'}), f1)
             _write_tsv(_chunk(3, 1, {'X': '1'}), f2)
             merged = merge_wide([f1, f2], out)
-            ids = merged['sample_ID'].tolist()
+            ids = merged['sample_id'].tolist()
             assert ids == sorted(ids)
 
     def test_no_sort_preserves_order(self):
@@ -85,7 +85,7 @@ class TestMergeWide:
             _write_tsv(_chunk(3, 1, {'X': '1'}), f2)
             merged = merge_wide([f1, f2], out, no_sort=True)
             # First rows should be from f1 (P0004, P0005, P0006)
-            assert merged['sample_ID'].iloc[0] == 'P0004'
+            assert merged['sample_id'].iloc[0] == 'P0004'
 
     def test_missing_column_filled_with_nan(self):
         """A phenotype absent from one chunk must appear as NaN in merged output."""
@@ -95,16 +95,16 @@ class TestMergeWide:
             out = os.path.join(tmpdir, 'merged.tsv')
             # chunk 1 has ALT_mean; chunk 2 does not
             _write_tsv(
-                pd.DataFrame([{'sample_ID': 'P0001', 'BMI_mean': '25', 'ALT_mean': '32'}]),
+                pd.DataFrame([{'sample_id': 'P0001', 'BMI_mean': '25', 'ALT_mean': '32'}]),
                 f1,
             )
             _write_tsv(
-                pd.DataFrame([{'sample_ID': 'P0002', 'BMI_mean': '27'}]),
+                pd.DataFrame([{'sample_id': 'P0002', 'BMI_mean': '27'}]),
                 f2,
             )
             merged = merge_wide([f1, f2], out)
             assert 'ALT_mean' in merged.columns
-            p2_alt = merged.loc[merged['sample_ID'] == 'P0002', 'ALT_mean'].iloc[0]
+            p2_alt = merged.loc[merged['sample_id'] == 'P0002', 'ALT_mean'].iloc[0]
             assert pd.isna(p2_alt)
 
     def test_single_file_is_passthrough(self):
@@ -156,7 +156,7 @@ class TestMergeWide:
         from split_samples import split_samples
 
         n = 30
-        rows = [{'sample_ID': f'P{i:04d}', 'data_type': 'quantitative',
+        rows = [{'sample_id': f'P{i:04d}', 'data_type': 'quantitative',
                   'phenotype': 'BMI', 'value': str(20 + i),
                   'occurrence_date': '2021-01-01'}
                 for i in range(1, n + 1)]
@@ -171,7 +171,7 @@ class TestMergeWide:
             merge_wide(chunk_files, out)
 
             merged = pd.read_csv(out, sep='\t', dtype=str)
-            assert set(merged['sample_ID']) == set(original['sample_ID'])
+            assert set(merged['sample_id']) == set(original['sample_id'])
             assert len(merged) == len(original)
 
 

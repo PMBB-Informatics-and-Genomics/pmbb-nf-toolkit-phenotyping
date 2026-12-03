@@ -162,7 +162,7 @@ def run_risk_classification(wide_tsv, risk_config_path, output_path, report_path
     if not rules:
         print('WARNING: no risk classification rules found in config', file=sys.stderr)
 
-    result_df = wide_df[['sample_ID']].copy()
+    result_df = wide_df[['sample_id']].copy()
     report_lines = []
 
     for rule in rules:

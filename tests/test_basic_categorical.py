@@ -9,8 +9,8 @@ from basic_categorical import run_basic_categorical
 
 
 def _long_tsv(tmp_path, phenotype, rows):
-    """rows: list of (sample_ID, value)"""
-    data = [{'sample_ID': sid, 'data_type': 'categorical', 'phenotype': phenotype,
+    """rows: list of (sample_id, value)"""
+    data = [{'sample_id': sid, 'data_type': 'categorical', 'phenotype': phenotype,
               'value': str(v), 'occurrence_date': '2020-01-01'} for sid, v in rows]
     df = pd.DataFrame(data)
     p = tmp_path / f'{phenotype}.long.tsv'
@@ -42,8 +42,8 @@ def test_binary_encoding(tmp_path):
     out = str(tmp_path / 'SEX.cat.tsv')
     run_basic_categorical(tsv, cfg, out, all_samples=['P001', 'P002', 'P003'])
     df = pd.read_csv(out, sep='\t')
-    assert int(df[df['sample_ID'] == 'P001']['SEX'].iloc[0]) == 1
-    assert pd.isna(df[df['sample_ID'] == 'P003']['SEX'].iloc[0])
+    assert int(df[df['sample_id'] == 'P001']['SEX'].iloc[0]) == 1
+    assert pd.isna(df[df['sample_id'] == 'P003']['SEX'].iloc[0])
 
 
 def test_dictionary_encoding(tmp_path):
@@ -55,9 +55,9 @@ def test_dictionary_encoding(tmp_path):
     out = str(tmp_path / 'SEX.cat.tsv')
     run_basic_categorical(tsv, cfg, out, all_samples=['P001', 'P002', 'P003'])
     df = pd.read_csv(out, sep='\t')
-    assert int(df[df['sample_ID'] == 'P001']['SEX'].iloc[0]) == 0
-    assert int(df[df['sample_ID'] == 'P002']['SEX'].iloc[0]) == 1
-    assert pd.isna(df[df['sample_ID'] == 'P003']['SEX'].iloc[0])
+    assert int(df[df['sample_id'] == 'P001']['SEX'].iloc[0]) == 0
+    assert int(df[df['sample_id'] == 'P002']['SEX'].iloc[0]) == 1
+    assert pd.isna(df[df['sample_id'] == 'P003']['SEX'].iloc[0])
 
 
 def test_one_hot_encoding(tmp_path):
@@ -73,8 +73,8 @@ def test_one_hot_encoding(tmp_path):
     assert 'ANCESTRY_AFR' in df.columns
     assert 'ANCESTRY_EUR' in df.columns
     assert 'ANCESTRY_AMR' in df.columns
-    assert int(df[df['sample_ID'] == 'P001']['ANCESTRY_AFR'].iloc[0]) == 1
-    assert int(df[df['sample_ID'] == 'P001']['ANCESTRY_EUR'].iloc[0]) == 0
+    assert int(df[df['sample_id'] == 'P001']['ANCESTRY_AFR'].iloc[0]) == 1
+    assert int(df[df['sample_id'] == 'P001']['ANCESTRY_EUR'].iloc[0]) == 0
 
 
 def test_missing_as_control_false(tmp_path):
@@ -83,7 +83,7 @@ def test_missing_as_control_false(tmp_path):
     out = str(tmp_path / 'SEX.cat.tsv')
     run_basic_categorical(tsv, cfg, out, all_samples=['P001', 'P002'])
     df = pd.read_csv(out, sep='\t')
-    assert pd.isna(df[df['sample_ID'] == 'P002']['SEX'].iloc[0])
+    assert pd.isna(df[df['sample_id'] == 'P002']['SEX'].iloc[0])
 
 
 def test_missing_as_control_true(tmp_path):
@@ -92,7 +92,7 @@ def test_missing_as_control_true(tmp_path):
     out = str(tmp_path / 'SEX.cat.tsv')
     run_basic_categorical(tsv, cfg, out, all_samples=['P001', 'P002'])
     df = pd.read_csv(out, sep='\t')
-    assert int(df[df['sample_ID'] == 'P002']['SEX'].iloc[0]) == 0
+    assert int(df[df['sample_id'] == 'P002']['SEX'].iloc[0]) == 0
 
 
 def test_min_occurrences(tmp_path):
@@ -105,8 +105,8 @@ def test_min_occurrences(tmp_path):
     out = str(tmp_path / 'SEX.cat.tsv')
     run_basic_categorical(tsv, cfg, out, all_samples=['P001', 'P002'])
     df = pd.read_csv(out, sep='\t')
-    assert pd.isna(df[df['sample_ID'] == 'P001']['SEX'].iloc[0])
-    assert not pd.isna(df[df['sample_ID'] == 'P002']['SEX'].iloc[0])
+    assert pd.isna(df[df['sample_id'] == 'P001']['SEX'].iloc[0])
+    assert not pd.isna(df[df['sample_id'] == 'P002']['SEX'].iloc[0])
 
 
 # ── auto encoding (default when no dictionary / one_hot / binary) ─────────────
@@ -117,7 +117,7 @@ def _run(tmp_path, phenotype, rows, overrides=None, all_samples=None):
     out = str(tmp_path / f'{phenotype}.cat.tsv')
     codes = str(tmp_path / f'{phenotype}.codes.tsv')
     run_basic_categorical(tsv, cfg, out, all_samples=all_samples, codes_path=codes)
-    df = pd.read_csv(out, sep='\t', dtype=str).set_index('sample_ID')[phenotype]
+    df = pd.read_csv(out, sep='\t', dtype=str).set_index('sample_id')[phenotype]
     return df, codes
 
 
@@ -212,3 +212,21 @@ from utils import categorical_encoding
 ])
 def test_categorical_encoding_precedence(cfg, expected):
     assert categorical_encoding(cfg) == expected
+
+
+def test_dictionary_encoding_writes_integers(tmp_path):
+    from basic_categorical import encode_dictionary
+    subset = pd.DataFrame({'sample_id': ['P1', 'P2', 'P3'], 'value': ['female', 'male', 'unknown']})
+    cfg = {'output_name': 'SEX', 'dictionary': {'female': 0, 'male': 1, 'unknown': None},
+           'missing_as_control': False}
+    out = encode_dictionary(subset, cfg, ['P1', 'P2', 'P3', 'P4'])
+    assert str(out['SEX'].dtype) == 'Int64'
+    assert out['SEX'].tolist()[:2] == [0, 1] and out['SEX'].isna().tolist()[2:] == [True, True]
+
+
+def test_dictionary_encoding_keeps_text_labels(tmp_path):
+    from basic_categorical import encode_dictionary
+    subset = pd.DataFrame({'sample_id': ['P1', 'P2'], 'value': ['a', 'b']})
+    cfg = {'output_name': 'GRP', 'dictionary': {'a': 1, 'b': 'other'}, 'missing_as_control': False}
+    out = encode_dictionary(subset, cfg, ['P1', 'P2'])
+    assert out['GRP'].tolist() == [1, 'other']

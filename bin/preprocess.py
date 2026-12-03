@@ -85,7 +85,7 @@ def _resolve_date(cfg, df):
 def build_long(df, cfg, phenotype_name_override=None):
     """
     Build canonical long-format DataFrame.
-    Columns: sample_ID, data_type, phenotype, value, occurrence_date
+    Columns: sample_id, data_type, phenotype, value, occurrence_date
     """
     sample_id_col = cfg['sample_id_col']
     value_col = cfg['value_col']
@@ -93,7 +93,7 @@ def build_long(df, cfg, phenotype_name_override=None):
     data_type = cfg['data_type']
 
     out = pd.DataFrame()
-    out['sample_ID'] = df[sample_id_col].values
+    out['sample_id'] = df[sample_id_col].values
     out['data_type'] = data_type
     out['phenotype'] = phenotype_name
     out['value'] = df[value_col].values

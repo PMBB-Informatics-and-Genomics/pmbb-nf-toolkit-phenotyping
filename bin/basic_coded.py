@@ -52,19 +52,19 @@ def run_basic_coded(long_tsv, config_path, output_path=None, all_samples=None,
         output_path = os.path.join(output_dir or '.', f'{safe_col}.diag.tsv')
 
     # Count occurrences per sample
-    counts = df.groupby('sample_ID').size()
+    counts = df.groupby('sample_id').size()
 
     # Build roster
     if all_samples is None:
         all_samples = counts.index.tolist()
-    result = pd.DataFrame({'sample_ID': list(all_samples)})
+    result = pd.DataFrame({'sample_id': list(all_samples)})
 
     # Assign values (vectorized)
     result[col] = pd.NA
-    present_mask = result['sample_ID'].isin(counts[counts >= min_occ].index)
+    present_mask = result['sample_id'].isin(counts[counts >= min_occ].index)
     result.loc[present_mask, col] = 1
     if missing_as_control:
-        absent_mask = ~result['sample_ID'].isin(counts.index)
+        absent_mask = ~result['sample_id'].isin(counts.index)
         result.loc[absent_mask, col] = 0
 
     result[col] = result[col].astype('Int64')

@@ -66,7 +66,7 @@ ADVANCED_CODED_DEFAULTS = {
 }
 
 GLOBAL_DEFAULTS = {
-    'sample_id_col': 'sample_ID',
+    'sample_id_col': 'sample_id',
     'date_col': None,
     'reference_date': 'today',
     'filter': {},

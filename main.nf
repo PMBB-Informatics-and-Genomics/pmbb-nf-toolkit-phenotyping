@@ -444,8 +444,43 @@ workflow {
     }
 }
 
+// Run manifest (I/O standard v0, manifest.schema.json): {outdir}/manifest.json.
+// Not to be confused with phenotype_manifest.tsv, which indexes every phenotype column.
+def writeRunManifest() {
+    def outdir = file(params.outdir)
+    def formatOf = { String rel ->
+        if (rel ==~ /(.*\/)?phenotype_table(\.filtered)?\.wide\.tsv/) return 'phenotype-table'
+        def ext = rel.tokenize('.').last().toLowerCase()
+        ['tsv', 'csv', 'png', 'html'].contains(ext) ? ext : 'other'
+    }
+    def skip = ['manifest.json', 'pipeline_report.html', 'pipeline_timeline.html'] as Set
+    def outputs = []
+    outdir.eachFileRecurse(groovy.io.FileType.FILES) { f ->
+        def rel = outdir.relativize(f).toString()
+        if (!skip.contains(rel)) outputs << [path: rel, format: formatOf(rel)]
+    }
+    outputs.sort { it.path }
+    def descriptions = [
+        'phenotype_table.wide.tsv'               : 'All phenotypes, one row per sample',
+        'phenotype_table.long.tsv'               : 'All phenotypes, one row per sample and phenotype column',
+        'phenotype_manifest.tsv'                 : 'Index of every phenotype output column',
+        'filtered/phenotype_table.filtered.wide.tsv': 'Wide table after --filter_config',
+    ]
+    outputs.each { o -> if (descriptions[o.path]) o.description = descriptions[o.path] }
+    def manifest = [
+        pipeline   : workflow.manifest.name,
+        version    : workflow.manifest.version,
+        io_standard: 'v0',
+        started    : workflow.start.toString(),
+        params     : new TreeMap(params.findAll { k, v -> !(k instanceof String && k.contains('-')) && !(k in ['help', 'helpFull', 'showHidden']) }),
+        outputs    : outputs,
+    ]
+    outdir.resolve('manifest.json').text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(manifest)) + '\n'
+}
+
 // One-line pointer at the end of the run, where it won't scroll past
 workflow.onComplete {
+    if (workflow.success) writeRunManifest()
     if (advancedCodedWarned) {
         log.warn "${advancedCodedWarned.size()} advanced_coded phenotype(s) have config warnings " +
                  "— see the `warnings` column in ${params.outdir}/phenotype_manifest.tsv"

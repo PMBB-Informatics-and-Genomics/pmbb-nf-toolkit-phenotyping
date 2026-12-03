@@ -104,9 +104,9 @@ def run_filter(config_path, input_path, output_dir, covariates_path=None,
     os.makedirs(output_dir, exist_ok=True)
 
     wide = pd.read_csv(input_path, sep='\t', dtype=str, keep_default_na=False)
-    if 'sample_ID' not in wide.columns:
-        raise ValueError(f'{input_path}: no sample_ID column')
-    pheno_cols = [c for c in wide.columns if c != 'sample_ID']
+    if 'sample_id' not in wide.columns:
+        raise ValueError(f'{input_path}: no sample_id column')
+    pheno_cols = [c for c in wide.columns if c != 'sample_id']
     log = {}
 
     def warn_unmatched(kind, matches):
@@ -143,7 +143,7 @@ def run_filter(config_path, input_path, output_dir, covariates_path=None,
     out = wide.drop(columns=list(drop))
 
     # ── Restrictions ──────────────────────────────────────────────────────────
-    remaining = [c for c in out.columns if c != 'sample_ID']
+    remaining = [c for c in out.columns if c != 'sample_id']
     rules = {}   # column → [(covariate, {levels}, reason)]
     m = _match(remaining, list(cfg['restrictions']))
     warn_unmatched('restrictions', m)
@@ -181,14 +181,14 @@ def run_filter(config_path, input_path, output_dir, covariates_path=None,
         if not covariates_path:
             raise ValueError('restrictions need --covariates (eda/eda_covariates.tsv)')
         cov = pd.read_csv(covariates_path, sep='\t', dtype=str, keep_default_na=False)
-        cov = cov.drop_duplicates('sample_ID').set_index('sample_ID')
+        cov = cov.drop_duplicates('sample_id').set_index('sample_id')
         for c, col_rules in rules.items():
             out_of_scope = pd.Series(False, index=out.index)
             for cov_name, levels, _ in col_rules:
                 if cov_name not in cov.columns:
                     raise ValueError(f'restriction on {c!r}: covariate {cov_name!r} not in '
                                      f'{covariates_path} (has: {list(cov.columns)})')
-                lv = out['sample_ID'].map(cov[cov_name]).fillna('')
+                lv = out['sample_id'].map(cov[cov_name]).fillna('')
                 unknown = lv == ''
                 out_of_scope |= ~lv.isin(levels) & ~unknown
                 if cfg['restrict_unknown'] == 'na':

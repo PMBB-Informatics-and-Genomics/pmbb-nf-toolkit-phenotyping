@@ -30,7 +30,7 @@ def _settings(**over):
 def _eda_config(tmp_path, phenotypes=None, **over):
     cfg = {
         'settings': _settings(**over),
-        'sample_id_col': 'sample_ID',
+        'sample_id_col': 'sample_id',
         'covariate_dictionaries': {'SEX': {'female': 0, 'male': 1}},
         'phenotypes': phenotypes or {
             'SEX': {'data_type': 'categorical', 'eda': True, 'restrict_to': None},
@@ -55,27 +55,27 @@ def _write(tmp_path, name, df):
 def run_dir(tmp_path):
     rng = np.random.default_rng(0)
     files = {}
-    files['SEX'] = _write(tmp_path, 'SEX.cat.tsv', pd.DataFrame({'sample_ID': IDS, 'SEX': SEX}))
+    files['SEX'] = _write(tmp_path, 'SEX.cat.tsv', pd.DataFrame({'sample_id': IDS, 'SEX': SEX}))
 
     # N80.0: endometriosis — cases only among females
     n80 = np.where((SEX == 0) & (rng.random(N) < 0.3), 1, 0)
-    files['N80.0'] = _write(tmp_path, 'N80.0.diag.tsv', pd.DataFrame({'sample_ID': IDS, 'N80.0': n80}))
+    files['N80.0'] = _write(tmp_path, 'N80.0.diag.tsv', pd.DataFrame({'sample_id': IDS, 'N80.0': n80}))
     # E11.9: common, sex-balanced
     e11 = (rng.random(N) < 0.3).astype(int)
-    files['E11.9'] = _write(tmp_path, 'E11.9.diag.tsv', pd.DataFrame({'sample_ID': IDS, 'E11.9': e11}))
+    files['E11.9'] = _write(tmp_path, 'E11.9.diag.tsv', pd.DataFrame({'sample_id': IDS, 'E11.9': e11}))
     # E11.8: duplicate of E11.9 (pairwise)
-    files['E11.8'] = _write(tmp_path, 'E11.8.diag.tsv', pd.DataFrame({'sample_ID': IDS, 'E11.8': e11}))
+    files['E11.8'] = _write(tmp_path, 'E11.8.diag.tsv', pd.DataFrame({'sample_id': IDS, 'E11.8': e11}))
     # I10: rare
     i10 = np.zeros(N, dtype=int)
     i10[:5] = 1
-    files['I10'] = _write(tmp_path, 'I10.diag.tsv', pd.DataFrame({'sample_ID': IDS, 'I10': i10}))
+    files['I10'] = _write(tmp_path, 'I10.diag.tsv', pd.DataFrame({'sample_id': IDS, 'I10': i10}))
     # BMI: measured only in males (half the samples)
     male_ids = [s for s, x in zip(IDS, SEX) if x == 1][:180]
     files['BMI'] = _write(tmp_path, 'BMI.quant.tsv', pd.DataFrame(
-        {'sample_ID': male_ids, 'BMI_mean': rng.normal(28, 4, len(male_ids))}))
+        {'sample_id': male_ids, 'BMI_mean': rng.normal(28, 4, len(male_ids))}))
     # PCOS advanced coded with restrict_to (and, here, also separated by SEX)
     pcos = np.where((SEX == 0) & (rng.random(N) < 0.2), 1, 0)
-    files['PCOS'] = _write(tmp_path, 'PCOS.diag.tsv', pd.DataFrame({'sample_ID': IDS, 'PCOS': pcos}))
+    files['PCOS'] = _write(tmp_path, 'PCOS.diag.tsv', pd.DataFrame({'sample_id': IDS, 'PCOS': pcos}))
 
     manifest = pd.DataFrame([
         ['SEX', 'SEX', 'categorical', ''],
@@ -157,10 +157,10 @@ def test_separation_interactions(tmp_path):
     in_a_female = (cohort == 1) & (SEX == 0)
     x = np.where(in_a_female & (rng.random(N) < 0.4), 1, 0)  # only cohort 1 females
     y = np.where((cohort == 1) & (rng.random(N) < 0.4), 1, 0)  # cohort 1, both sexes
-    sex_f = _write(tmp_path, 'SEX.cat.tsv', pd.DataFrame({'sample_ID': IDS, 'SEX': SEX}))
-    coh_f = _write(tmp_path, 'COHORT.cat.tsv', pd.DataFrame({'sample_ID': IDS, 'COHORT': cohort}))
-    x_f = _write(tmp_path, 'X.diag.tsv', pd.DataFrame({'sample_ID': IDS, 'X': x}))
-    y_f = _write(tmp_path, 'Y.diag.tsv', pd.DataFrame({'sample_ID': IDS, 'Y': y}))
+    sex_f = _write(tmp_path, 'SEX.cat.tsv', pd.DataFrame({'sample_id': IDS, 'SEX': SEX}))
+    coh_f = _write(tmp_path, 'COHORT.cat.tsv', pd.DataFrame({'sample_id': IDS, 'COHORT': cohort}))
+    x_f = _write(tmp_path, 'X.diag.tsv', pd.DataFrame({'sample_id': IDS, 'X': x}))
+    y_f = _write(tmp_path, 'Y.diag.tsv', pd.DataFrame({'sample_id': IDS, 'Y': y}))
     cfg = _eda_config(tmp_path, covariates=['SEX', 'COHORT'],
                       separation_interactions=[['COHORT', 'SEX']])
     stats_path, cov_out = str(tmp_path / 's.tsv'), str(tmp_path / 'cov.tsv')
@@ -176,7 +176,7 @@ def test_separation_interactions(tmp_path):
     assert 'COHORT&SEX' not in s.loc['Y', 'sep_detail']
 
     # the filter applies it via eda_covariates.tsv like any other covariate
-    wide = _write(tmp_path, 'wide.tsv', pd.DataFrame({'sample_ID': IDS, 'X': x}))
+    wide = _write(tmp_path, 'wide.tsv', pd.DataFrame({'sample_id': IDS, 'X': x}))
     summary = _write(tmp_path, 'summary.tsv', s.reset_index()[['column_name', 'sep_detail']]
                      .assign(flags=''))
     (tmp_path / 'f.yaml').write_text('restrict_separated: {min_share: 0.95, covariates: [COHORT&SEX]}\n')
@@ -423,7 +423,7 @@ def test_flagged_manifest_and_suggested_yaml(run_dir):
     assert 'low_cases' in flags['I10'] and flags['SEX'] == ''
 
     cov = pd.read_csv(cov_out, sep='\t', dtype=str)
-    assert list(cov.columns) == ['sample_ID', 'SEX'] and len(cov) == N
+    assert list(cov.columns) == ['sample_id', 'SEX'] and len(cov) == N
 
     text = (out / 'filter_suggested.yaml').read_text()
     sug = yaml.safe_load(text)
@@ -443,7 +443,7 @@ from filter_phenotypes import run_filter
 
 def _filter_setup(tmp_path, cfg):
     wide = pd.DataFrame({
-        'sample_ID': ['A', 'B', 'C', 'D'],
+        'sample_id': ['A', 'B', 'C', 'D'],
         'N80.0': ['1', '0', '1', ''],      # C is male with a case → miscode
         'E11.9': ['1', '0', '0', '1'],
         'I10':   ['0', '0', '1', '0'],
@@ -451,7 +451,7 @@ def _filter_setup(tmp_path, cfg):
     })
     wide_path = _write(tmp_path, 'wide.tsv', wide)
     cov_path = _write(tmp_path, 'cov.tsv', pd.DataFrame(
-        {'sample_ID': ['A', 'B', 'C', 'D'], 'SEX': ['0', '0', '1', ''],   # D: unknown sex
+        {'sample_id': ['A', 'B', 'C', 'D'], 'SEX': ['0', '0', '1', ''],   # D: unknown sex
          'SITE': ['X', 'Y', 'Z', 'X']}))
     summary_path = _write(tmp_path, 'summary.tsv', pd.DataFrame({
         'column_name': ['N80.0', 'E11.9', 'I10', 'BMI_mean'],
@@ -466,7 +466,7 @@ def _filter_setup(tmp_path, cfg):
     out = tmp_path / 'filtered'
     table, log = run_filter(str(cfg_path), wide_path, str(out), cov_path, summary_path,
                             manifest_path)
-    return wide_path, out, table.set_index('sample_ID'), log.set_index('column_name')
+    return wide_path, out, table.set_index('sample_id'), log.set_index('column_name')
 
 
 def test_filter_drop_keep_restrict(tmp_path):

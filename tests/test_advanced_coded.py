@@ -10,13 +10,13 @@ from advanced_coded import run_advanced_coded
 
 def _make_long_tsvs(tmp_path, phenotype_name, rows_by_source):
     """
-    rows_by_source: dict of {source_label: [(sample_ID, icd_code, date), ...]}
+    rows_by_source: dict of {source_label: [(sample_id, icd_code, date), ...]}
     Returns list of tsv paths.
     """
     paths = []
     for label, rows in rows_by_source.items():
         data = [
-            {'sample_ID': sid, 'data_type': 'coded', 'phenotype': phenotype_name,
+            {'sample_id': sid, 'data_type': 'coded', 'phenotype': phenotype_name,
              'value': code, 'occurrence_date': dt}
             for sid, code, dt in rows
         ]
@@ -51,7 +51,7 @@ def _make_cfg(tmp_path, sources_override=None, **kwargs):
 
 
 def _read_result(path, col='T2Diab'):
-    return pd.read_csv(path, sep='\t').set_index('sample_ID')[col]
+    return pd.read_csv(path, sep='\t').set_index('sample_id')[col]
 
 
 # ---------------------------------------------------------------------------
@@ -301,7 +301,7 @@ class TestPrefixMatchingFlag:
         }))
         out = tmp_path / 'OfficeVisit.diag.tsv'
         run_advanced_coded(tsvs, str(cfg_path), str(out), all_samples=['P001'])
-        result = pd.read_csv(out, sep='\t').set_index('sample_ID')
+        result = pd.read_csv(out, sep='\t').set_index('sample_id')
         assert pd.isna(result.loc['P001', 'OfficeVisit'])
 
     def test_phenotype_prefix_matching_false_exact_code_still_matches(self, tmp_path):
@@ -323,7 +323,7 @@ class TestPrefixMatchingFlag:
         }))
         out = tmp_path / 'OfficeVisit.diag.tsv'
         run_advanced_coded(tsvs, str(cfg_path), str(out), all_samples=['P001'])
-        result = pd.read_csv(out, sep='\t').set_index('sample_ID')
+        result = pd.read_csv(out, sep='\t').set_index('sample_id')
         assert result.loc['P001', 'OfficeVisit'] == 1
 
     def test_source_prefix_matching_false_overrides_phenotype_true(self, tmp_path):
@@ -349,7 +349,7 @@ class TestPrefixMatchingFlag:
         }))
         out = tmp_path / 'OfficeVisit.diag.tsv'
         run_advanced_coded(tsvs, str(cfg_path), str(out), all_samples=['P001'])
-        result = pd.read_csv(out, sep='\t').set_index('sample_ID')
+        result = pd.read_csv(out, sep='\t').set_index('sample_id')
         assert pd.isna(result.loc['P001', 'OfficeVisit'])
 
     def test_source_prefix_matching_true_overrides_phenotype_false(self, tmp_path):
@@ -375,7 +375,7 @@ class TestPrefixMatchingFlag:
         }))
         out = tmp_path / 'T2Diab2.diag.tsv'
         run_advanced_coded(tsvs, str(cfg_path), str(out), all_samples=['P001'])
-        result = pd.read_csv(out, sep='\t').set_index('sample_ID')
+        result = pd.read_csv(out, sep='\t').set_index('sample_id')
         assert result.loc['P001', 'T2Diab2'] == 1
 
     def test_mixed_sources_independent_prefix_matching(self, tmp_path):
@@ -409,7 +409,7 @@ class TestPrefixMatchingFlag:
         out = tmp_path / 'Mixed.diag.tsv'
         run_advanced_coded(icd_tsvs + cpt_tsvs, str(cfg_path), str(out),
                                 all_samples=['P001', 'P002', 'P003'])
-        result = pd.read_csv(out, sep='\t').set_index('sample_ID')
+        result = pd.read_csv(out, sep='\t').set_index('sample_id')
         assert result.loc['P001', 'Mixed'] == 1   # E11.9 matches E11.* (prefix)
         assert result.loc['P002', 'Mixed'] == 0   # E10.9 no match → control
         assert result.loc['P003', 'Mixed'] == 0   # 99213.1 ≠ 99213 (exact) → control

@@ -116,7 +116,7 @@ def test_run_preprocess_quantitative(tmp_path, pmbb_vitals_bmi):
     out = tmp_path / 'BMI.long.tsv'
     assert out.exists()
     df = pd.read_csv(out, sep='\t')
-    assert set(df.columns) >= {'sample_ID', 'data_type', 'phenotype', 'value', 'occurrence_date'}
+    assert set(df.columns) >= {'sample_id', 'data_type', 'phenotype', 'value', 'occurrence_date'}
     assert all(df['phenotype'] == 'BMI')
     assert all(df['data_type'] == 'quantitative')
 
@@ -186,7 +186,7 @@ def test_run_preprocess_coded_specific_codes(tmp_path, pmbb_icd):
 
 def test_run_preprocess_preprocessed_path(tmp_path):
     already_done = tmp_path / 'already.tsv'
-    already_done.write_text('sample_ID\tphenotype\tvalue\nP001\tBMI\t28.4\n')
+    already_done.write_text('sample_id\tphenotype\tvalue\nP001\tBMI\t28.4\n')
     cfg = _make_config(tmp_path, {
         'phenotype_name': 'BMI',
         'preprocessed_path': str(already_done),
@@ -275,9 +275,9 @@ def test_run_preprocess_sample_list_filters_quantitative(tmp_path, pmbb_test_dir
     })
     run_preprocess(cfg, str(tmp_path), sample_list_path=str(sample_list))
     result = pd.read_csv(tmp_path / 'TEST.long.tsv', sep='\t')
-    assert set(result['sample_ID']) <= {'P001', 'P002'}
-    assert 'P003' not in result['sample_ID'].values
-    assert 'P004' not in result['sample_ID'].values
+    assert set(result['sample_id']) <= {'P001', 'P002'}
+    assert 'P003' not in result['sample_id'].values
+    assert 'P004' not in result['sample_id'].values
 
 
 def test_run_preprocess_no_sample_list_keeps_all(tmp_path, pmbb_test_dir):
@@ -293,7 +293,7 @@ def test_run_preprocess_no_sample_list_keeps_all(tmp_path, pmbb_test_dir):
     })
     run_preprocess(cfg, str(tmp_path))
     result = pd.read_csv(tmp_path / 'TEST.long.tsv', sep='\t')
-    assert set(result['sample_ID']) == {'P001', 'P002', 'P003', 'P004'}
+    assert set(result['sample_id']) == {'P001', 'P002', 'P003', 'P004'}
 
 
 def test_run_preprocess_sample_list_filters_coded(tmp_path, pmbb_test_dir):
@@ -317,7 +317,7 @@ def test_run_preprocess_sample_list_filters_coded(tmp_path, pmbb_test_dir):
     assert len(output_files) > 0, "Expected at least one .long.tsv output file"
     for f in output_files:
         df = pd.read_csv(f, sep='\t')
-        assert set(df['sample_ID']) == {'P001'}, f"Found non-P001 samples in {f.name}"
+        assert set(df['sample_id']) == {'P001'}, f"Found non-P001 samples in {f.name}"
 
 
 def test_run_preprocess_sample_list_empty_file(tmp_path, pmbb_test_dir):

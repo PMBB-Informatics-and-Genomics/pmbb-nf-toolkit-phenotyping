@@ -14,9 +14,9 @@ from event_mask import run_event_mask
 # ---------------------------------------------------------------------------
 
 def _write_long_tsv(tmp_path, filename, rows):
-    """rows: list of (sample_ID, code, date_str)"""
+    """rows: list of (sample_id, code, date_str)"""
     df = pd.DataFrame([
-        {'sample_ID': sid, 'data_type': 'coded', 'phenotype': code,
+        {'sample_id': sid, 'data_type': 'coded', 'phenotype': code,
          'value': code, 'occurrence_date': dt}
         for sid, code, dt in rows
     ])
@@ -55,7 +55,7 @@ def test_window_start_and_end_computed_correctly(tmp_path):
     run_event_mask(cfg, 'ICD10', [tsv], out)
     df = _read_intervals(out)
     assert len(df) == 1
-    assert df.iloc[0]['sample_ID'] == 'P001'
+    assert df.iloc[0]['sample_id'] == 'P001'
     assert df.iloc[0]['event_type'] == 'third_trimester'
     assert df.iloc[0]['window_start'] == '2021-04-06'
     assert df.iloc[0]['window_end'] == '2022-04-01'
@@ -76,7 +76,7 @@ def test_prefix_match_bare_code(tmp_path):
     run_event_mask(cfg, 'ICD10', [tsv], out)
     df = _read_intervals(out)
     assert len(df) == 1
-    assert df.iloc[0]['sample_ID'] == 'P001'
+    assert df.iloc[0]['sample_id'] == 'P001'
 
 
 def test_exact_code_does_not_match_sibling(tmp_path):
@@ -109,7 +109,7 @@ def test_overlapping_windows_merged(tmp_path):
     run_event_mask(cfg, 'ICD10', [tsv], out)
     df = _read_intervals(out)
     # Both occurrences for P001 should be merged into 1 row
-    assert len(df[df['sample_ID'] == 'P001']) == 1
+    assert len(df[df['sample_id'] == 'P001']) == 1
 
 
 def test_non_overlapping_windows_kept_separate(tmp_path):
@@ -124,7 +124,7 @@ def test_non_overlapping_windows_kept_separate(tmp_path):
     out = str(tmp_path / 'out.tsv')
     run_event_mask(cfg, 'ICD10', [tsv], out)
     df = _read_intervals(out)
-    assert len(df[df['sample_ID'] == 'P001']) == 2
+    assert len(df[df['sample_id'] == 'P001']) == 2
 
 
 def test_wrong_source_skipped(tmp_path):
@@ -153,7 +153,7 @@ def test_no_matching_codes_outputs_empty_with_headers(tmp_path):
     out = str(tmp_path / 'out.tsv')
     run_event_mask(cfg, 'ICD10', [tsv], out)
     df = _read_intervals(out)
-    assert list(df.columns) == ['sample_ID', 'event_type', 'window_start', 'window_end']
+    assert list(df.columns) == ['sample_id', 'event_type', 'window_start', 'window_end']
     assert len(df) == 0
 
 
@@ -169,7 +169,7 @@ def test_multiple_samples_independent(tmp_path):
     out = str(tmp_path / 'out.tsv')
     run_event_mask(cfg, 'ICD10', [tsv], out)
     df = _read_intervals(out)
-    assert set(df['sample_ID'].tolist()) == {'P001', 'P002'}
+    assert set(df['sample_id'].tolist()) == {'P001', 'P002'}
     assert len(df) == 2
 
 
@@ -201,4 +201,4 @@ def test_bare_code_matches_bare_filename_not_sibling(tmp_path):
     out = str(tmp_path / 'out.tsv')
     run_event_mask(cfg, 'ICD10', [tsv_match, tsv_no_match], out)
     df = _read_intervals(out)
-    assert set(df['sample_ID'].tolist()) == {'P001'}
+    assert set(df['sample_id'].tolist()) == {'P001'}

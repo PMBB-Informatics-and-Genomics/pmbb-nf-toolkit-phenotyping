@@ -9,8 +9,8 @@ from basic_quantitative import run_basic_quantitative
 
 
 def _long_tsv(tmp_path, rows):
-    """rows: list of (sample_ID, value)"""
-    data = [{'sample_ID': sid, 'data_type': 'quantitative', 'phenotype': 'BMI',
+    """rows: list of (sample_id, value)"""
+    data = [{'sample_id': sid, 'data_type': 'quantitative', 'phenotype': 'BMI',
               'value': str(v), 'occurrence_date': '2020-01-01'} for sid, v in rows]
     df = pd.DataFrame(data)
     p = tmp_path / 'BMI.long.tsv'
@@ -40,7 +40,7 @@ def test_mean_and_std_computed(tmp_path):
     out = str(tmp_path / 'BMI.quant.tsv')
     run_basic_quantitative(tsv, cfg, out)
     df = pd.read_csv(out, sep='\t')
-    p001 = df[df['sample_ID'] == 'P001'].iloc[0]
+    p001 = df[df['sample_id'] == 'P001'].iloc[0]
     assert abs(float(p001['BMI_mean']) - 15.0) < 0.01
     assert abs(float(p001['BMI_std']) - 7.07) < 0.1
 
@@ -52,8 +52,8 @@ def test_min_occurrences_sets_na(tmp_path):
     out = str(tmp_path / 'BMI.quant.tsv')
     run_basic_quantitative(tsv, cfg, out)
     df = pd.read_csv(out, sep='\t')
-    p001_mean = df[df['sample_ID'] == 'P001']['BMI_mean'].iloc[0]
-    p002_mean = df[df['sample_ID'] == 'P002']['BMI_mean'].iloc[0]
+    p001_mean = df[df['sample_id'] == 'P001']['BMI_mean'].iloc[0]
+    p002_mean = df[df['sample_id'] == 'P002']['BMI_mean'].iloc[0]
     assert pd.isna(p001_mean)
     assert not pd.isna(p002_mean)
 
@@ -91,8 +91,8 @@ def test_single_stat(tmp_path):
 # ── first / last ──────────────────────────────────────────────────────────────
 
 def _dated_tsv(tmp_path, rows):
-    """rows: list of (sample_ID, value, occurrence_date) — date may be None."""
-    data = [{'sample_ID': sid, 'data_type': 'quantitative', 'phenotype': 'BMI',
+    """rows: list of (sample_id, value, occurrence_date) — date may be None."""
+    data = [{'sample_id': sid, 'data_type': 'quantitative', 'phenotype': 'BMI',
              'value': str(v), 'occurrence_date': d} for sid, v, d in rows]
     p = tmp_path / 'BMI.long.tsv'
     pd.DataFrame(data).to_csv(p, sep='\t', index=False)
@@ -104,7 +104,7 @@ def _run_stats(tmp_path, rows, stats, overrides=None):
     cfg = _cfg(tmp_path, {'stats': stats, **(overrides or {})})
     out = str(tmp_path / 'BMI.quant.tsv')
     run_basic_quantitative(tsv, cfg, out)
-    return pd.read_csv(out, sep='\t').set_index('sample_ID')
+    return pd.read_csv(out, sep='\t').set_index('sample_id')
 
 
 def test_first_last_follow_date_not_row_order(tmp_path):
