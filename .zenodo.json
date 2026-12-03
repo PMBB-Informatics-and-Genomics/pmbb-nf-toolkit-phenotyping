@@ -1,0 +1,20 @@
+{
+  "title": "pmbb-nf-toolkit-phenotyping",
+  "description": "pmbb-nf-toolkit-phenotyping: Nextflow pipeline that builds analysis-ready quantitative, categorical and ICD-coded phenotype tables from biobank EHR extracts. Part of the PMBB nf-toolkit.",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Rodriguez, Zachary",
+      "affiliation": "University of Pennsylvania"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "nextflow",
+    "phenotyping",
+    "EHR",
+    "biobank",
+    "ICD",
+    "PMBB"
+  ]
+}

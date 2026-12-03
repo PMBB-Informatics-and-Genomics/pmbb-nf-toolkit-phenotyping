@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-phenotyping/main/nextflow_schema.json",
+  "title": "pmbb-nf-toolkit-phenotyping parameters",
+  "description": "Builds analysis-ready phenotype tables from long-format EHR extracts. Phenotype settings live in the biobank YAML, not in these params.",
+  "type": "object",
+  "$defs": {
+    "input_options": {
+      "title": "Input",
+      "type": "object",
+      "description": "The biobank YAML and optional input files.",
+      "required": ["biobank_config"],
+      "properties": {
+        "biobank_config": {"type": "string", "format": "file-path", "exists": true, "description": "Biobank YAML: input tables, phenotypes and their settings (see examples/basic_config_example.yaml)."},
+        "sample_list": {"type": "string", "format": "file-path", "exists": true, "description": "File with one sample ID per line. Only these samples are processed, and coded phenotypes use it as the roster for missing_as_control."},
+        "event_mask_config": {"type": "string", "format": "file-path", "exists": true, "description": "Event-window masking YAML (see community/event_mask.yaml). Unset = no masking."}
+      }
+    },
+    "optional_steps": {
+      "title": "Optional steps",
+      "type": "object",
+      "description": "Steps after the per-phenotype tables. All off by default.",
+      "properties": {
+        "run_gather": {"type": "boolean", "default": false, "description": "Outer-join every per-phenotype table into one phenotype table."},
+        "gather_format": {"type": "string", "default": "wide", "enum": ["wide", "long", "both"], "description": "Layout of the gathered table."},
+        "run_risk_classification": {"type": "boolean", "default": false, "description": "Classify samples into risk groups from the gathered wide table. Needs run_gather."},
+        "run_eda": {"type": "boolean", "default": false, "description": "EDA / QC report: metrics and flags for every output column, plus profiles for a bounded subset. Settings live in the YAML's eda: block."},
+        "filter_config": {"type": "string", "format": "file-path", "exists": true, "description": "Filter YAML applied to the wide table, e.g. an edited copy of {outdir}/eda/filter_suggested.yaml. Needs run_gather and run_eda. Writes {outdir}/filtered/; raw outputs are never changed."}
+      }
+    },
+    "performance": {
+      "title": "Performance",
+      "type": "object",
+      "description": "Parallelism settings.",
+      "properties": {
+        "coded_chunk_size": {"type": "integer", "default": 500, "minimum": 0, "description": "ICD codes per PREPROCESS job for coded phenotypes. 0 = one job per phenotype."},
+        "eda_batch_size": {"type": "integer", "default": 200, "minimum": 1, "description": "Result files per EDA_STATS task."}
+      }
+    },
+    "output_options": {
+      "title": "Output",
+      "type": "object",
+      "description": "Where results go.",
+      "properties": {
+        "outdir": {"type": "string", "format": "directory-path", "default": "results", "description": "Output directory."}
+      }
+    }
+  },
+  "allOf": [
+    {"$ref": "#/$defs/input_options"},
+    {"$ref": "#/$defs/optional_steps"},
+    {"$ref": "#/$defs/performance"},
+    {"$ref": "#/$defs/output_options"}
+  ]
+}

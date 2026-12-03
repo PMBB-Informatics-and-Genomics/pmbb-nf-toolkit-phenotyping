@@ -1,0 +1,35 @@
+{
+    "eda and filter reproduce the frozen outputs": {
+        "content": [
+            "filter_log.tsv:md5,726fa476d31f67e7f26e8bb96af1d9a5",
+            "phenotype_table.filtered.wide.tsv:md5,642fb49f925bde30a4c6d33bf0956124",
+            "phenotype_manifest.filtered.tsv:md5,b20471c6459afdb3dd694bc459c40dcf"
+        ],
+        "meta": {
+            "nf-test": "0.9.2",
+            "nextflow": "24.04.3"
+        },
+        "timestamp": "2026-12-03T17:07:21.118548993"
+    },
+    "core: test profile builds the phenotype table": {
+        "content": [
+            "phenotype_table.wide.tsv:md5,be5730e4f7501c1f41cf38ab1a3ac909",
+            "phenotype_manifest.tsv:md5,37761e57a93843ac48406694c4af1d72",
+            [
+                "ANCESTRY.cat.tsv:md5,72ed8b9cef04a9a294280348f18fb8ee",
+                "BMI.quant.tsv:md5,ca697af07f5a12368bc10945bd6fd6a4",
+                "COHORT.cat.tsv:md5,9cb4f780b5d83fe8e55b8345357dbf00",
+                "E11.9.diag.tsv:md5,850ec7bed69d7f434c512f97b78d942d",
+                "HDLC.quant.tsv:md5,1c6f87c1039f31a2af110349f4c427a8",
+                "I11.9.diag.tsv:md5,b380b869a827abe81edfe7006726ffad",
+                "N80.0.diag.tsv:md5,8e09ea8a784718bdff5bc4ece5193323",
+                "SEX.cat.tsv:md5,d4de38dfd2e31ba2371f91e1d35c4ddd"
+            ]
+        ],
+        "meta": {
+            "nf-test": "0.9.2",
+            "nextflow": "24.04.3"
+        },
+        "timestamp": "2026-12-03T17:06:47.375598256"
+    }
+}

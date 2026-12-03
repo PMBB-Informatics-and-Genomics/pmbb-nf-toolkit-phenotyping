@@ -1,0 +1,44 @@
+nextflow_pipeline {
+    name "phenotyping end to end"
+    script "../main.nf"
+
+    test("core: test profile builds the phenotype table") {
+        tag "core"
+        when { params { outdir = "$outputDir" } }
+        then {
+            assert workflow.success
+            assert snapshot(
+                path("$outputDir/phenotype_table.wide.tsv"),
+                path("$outputDir/phenotype_manifest.tsv"),
+                file("$outputDir/phenotypes").listFiles().findAll { it.name.endsWith('.tsv') }.sort { it.name }.collect { path(it.toString()) }
+            ).match()
+        }
+    }
+
+    // Extended: EDA + filter on the full P001-P005 roster must reproduce the
+    // frozen outputs in tests/data/ehr/filter/ (see tests/data/README.txt).
+    test("eda and filter reproduce the frozen outputs") {
+        when {
+            params {
+                outdir        = "$outputDir"
+                run_eda       = true
+                sample_list   = "$projectDir/tests/data/ehr/filter/roster.txt"
+                filter_config = "$projectDir/tests/data/ehr/pmbb_test_filter.yaml"
+            }
+        }
+        then {
+            def frozen = "$projectDir/tests/data/ehr/filter"
+            assert workflow.success
+            assert path("$outputDir/phenotype_table.wide.tsv").md5 == path("$frozen/phenotype_table.wide.tsv").md5
+            assert path("$outputDir/phenotype_manifest.tsv").md5   == path("$frozen/phenotype_manifest.tsv").md5
+            assert path("$outputDir/eda/eda_summary.tsv").md5      == path("$frozen/eda_summary.tsv").md5
+            assert path("$outputDir/eda/eda_covariates.tsv").md5   == path("$frozen/eda_covariates.tsv").md5
+            assert path("$outputDir/eda_report.zip").exists()
+            assert snapshot(
+                path("$outputDir/filtered/filter_log.tsv"),
+                path("$outputDir/filtered/phenotype_table.filtered.wide.tsv"),
+                path("$outputDir/filtered/phenotype_manifest.filtered.tsv")
+            ).match()
+        }
+    }
+}

@@ -1,0 +1,8 @@
+display_name: Phenotyping
+category: phenotyping   # phenotyping | association | meta-analysis | prs | annotation | heritability | post-gwas
+description: Builds analysis-ready quantitative, categorical and ICD-coded phenotype tables from biobank EHR extracts.
+image: pennbiobank/phenotyping
+platforms_tested: [local-docker]
+io_standard: v0
+doi: null
+zenodo_concept_id: null
