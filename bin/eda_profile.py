@@ -8,7 +8,7 @@ Usage:
                    --eda_config eda_config.json --output ICD10.html
 
 Loads only the selected columns of the group (from profile_selection.tsv,
-written by eda_report.py), outer-joins them on sample_ID, downsamples to
+written by eda_report.py), outer-joins them on sample_id, downsamples to
 eda.profile_max_samples and writes a minimal-mode ydata report.
 
 Downsampling keeps cases: if any selected binary column is rare, up to half
@@ -45,10 +45,10 @@ def load_group(group, input_paths, selection_path):
         if path is None:
             print(f'WARNING: {source_file} not staged — skipping', file=sys.stderr)
             continue
-        cols = ['sample_ID'] + list(dict.fromkeys(sub['column_name']))
-        df = pd.read_csv(path, sep='\t', dtype={'sample_ID': str},
+        cols = ['sample_id'] + list(dict.fromkeys(sub['column_name']))
+        df = pd.read_csv(path, sep='\t', dtype={'sample_id': str},
                          usecols=lambda c: c in cols)
-        frames.append(df.drop_duplicates('sample_ID').set_index('sample_ID'))
+        frames.append(df.drop_duplicates('sample_id').set_index('sample_id'))
     if not frames:
         return pd.DataFrame()
     wide = pd.concat(frames, axis=1, join='outer')

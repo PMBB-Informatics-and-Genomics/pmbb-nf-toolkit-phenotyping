@@ -102,10 +102,10 @@ def run_advanced_coded(long_tsvs, config_path, output_path, all_samples=None,
     warnings = unmatched_pattern_warnings(raw_patterns, all_codes)
 
     # Build per-sample code sets, respecting min_occurrences per (sample, code).
-    counts = df.groupby(['sample_ID', 'value']).size().reset_index(name='n')
+    counts = df.groupby(['sample_id', 'value']).size().reset_index(name='n')
     qualifying = counts[counts['n'] >= min_occ]
     sample_codes = (
-        qualifying.groupby('sample_ID')['value']
+        qualifying.groupby('sample_id')['value']
         .apply(set)
         .to_dict()
     )
@@ -116,9 +116,9 @@ def run_advanced_coded(long_tsvs, config_path, output_path, all_samples=None,
     ctrl_excl_idx = build_prefix_index(control_exclude)
 
     if all_samples is None:
-        all_samples = df['sample_ID'].unique().tolist()
+        all_samples = df['sample_id'].unique().tolist()
 
-    result = pd.DataFrame({'sample_ID': list(all_samples)})
+    result = pd.DataFrame({'sample_id': list(all_samples)})
     values = []
     for sid in all_samples:
         codes = sample_codes.get(sid, set())

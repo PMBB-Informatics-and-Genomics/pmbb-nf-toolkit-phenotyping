@@ -38,14 +38,14 @@ biobank_config.yaml
                           ├──► phenotype_manifest.tsv (always; one row per output column)
                           ▼
                     GATHER (optional)
-                    ├── outer-join all TSVs on sample_ID
+                    ├── outer-join all TSVs on sample_id
                     └── output: phenotype_table.wide.tsv / .long.tsv
                           │
                           ▼
                     RISK_CLASSIFICATION (optional, requires GATHER wide output)
                     ├── reads risk rules from risk_classification_config.json (emitted by RESOLVE_CONFIG)
                     ├── applies percentile / threshold / quantile_bin rules per phenotype
-                    ├── output: risk_classification/risk_matrix.tsv (sample_ID + one risk column per rule)
+                    ├── output: risk_classification/risk_matrix.tsv (sample_id + one risk column per rule)
                     ├── output: risk_classification/risk_report.txt (computed cutoffs and class counts)
                     └── NOT merged into phenotype_table.wide.tsv; NOT listed in phenotype_manifest.tsv
 
@@ -67,7 +67,7 @@ GATHER wide + EDA tables ──► FILTER_PHENOTYPES (optional, --filter_config)
 
 ```
 {outdir}/
-├── phenotype_table.wide.tsv      # GATHER (--run_gather): sample_ID + every phenotype column
+├── phenotype_table.wide.tsv      # GATHER (--run_gather): sample_id + every phenotype column
 ├── phenotype_table.long.tsv      # GATHER with --gather_format long|both
 ├── phenotype_manifest.tsv        # always: one row per phenotype output column (see below)
 ├── phenotypes/                   # one TSV per phenotype (*.quant.tsv, *.cat.tsv, *.diag.tsv) + reports;
@@ -98,7 +98,7 @@ GATHER wide + EDA tables ──► FILTER_PHENOTYPES (optional, --filter_config)
 
 ### `phenotype_manifest.tsv`
 
-A tab-separated index of **every column the pipeline produced** — the same columns as the header of `phenotype_table.wide.tsv` (minus `sample_ID`). It is meant for the "run once, build one giant table, subset later" workflow: pull out all ICD10 codes, all PheCodes, all quantitative phenotypes, etc. without guessing from column names.
+A tab-separated index of **every column the pipeline produced** — the same columns as the header of `phenotype_table.wide.tsv` (minus `sample_id`). It is meant for the "run once, build one giant table, subset later" workflow: pull out all ICD10 codes, all PheCodes, all quantitative phenotypes, etc. without guessing from column names.
 
 | Column | Contents |
 |---|---|
@@ -140,10 +140,10 @@ tail -n +2 phenotype_manifest.tsv | cut -f1 | sort | uniq -d
 import pandas as pd
 manifest = pd.read_csv('phenotype_manifest.tsv', sep='\t', dtype=str, keep_default_na=False)
 cols = manifest.loc[manifest['phenotype'] == 'PheCode', 'column_name'].tolist()
-phecodes = pd.read_csv('phenotype_table.wide.tsv', sep='\t', usecols=['sample_ID'] + cols)
+phecodes = pd.read_csv('phenotype_table.wide.tsv', sep='\t', usecols=['sample_id'] + cols)
 ```
 
-**Not included:** risk classification columns (e.g. `BMI_risk`). They live only in `risk_classification/risk_matrix.tsv`, which is **not** merged into `phenotype_table.wide.tsv`; join it on `sample_ID` yourself if you want them together. See [Risk Classification → Outputs](#outputs-1).
+**Not included:** risk classification columns (e.g. `BMI_risk`). They live only in `risk_classification/risk_matrix.tsv`, which is **not** merged into `phenotype_table.wide.tsv`; join it on `sample_id` yourself if you want them together. See [Risk Classification → Outputs](#outputs-1).
 
 ---
 
@@ -490,10 +490,10 @@ The risk output column is always `{output_name}_risk` where `output_name` is the
 
 Written to `{outdir}/risk_classification/`:
 
-- **`risk_matrix.tsv`** — `sample_ID` + one column per rule. Binary columns are float (0.0 / 1.0 / NA); multi-level columns are integer or string.
+- **`risk_matrix.tsv`** — `sample_id` + one column per rule. Binary columns are float (0.0 / 1.0 / NA); multi-level columns are integer or string.
 - **`risk_report.txt`** — computed cutoffs and per-class counts for each rule, for reproducibility.
 
-> **Risk columns are kept separate.** RISK_CLASSIFICATION reads `phenotype_table.wide.tsv` but never writes back to it, so `*_risk` columns are **not** in the gathered table and **not** listed in `phenotype_manifest.tsv`. To combine them, join `risk_matrix.tsv` to `phenotype_table.wide.tsv` on `sample_ID`.
+> **Risk columns are kept separate.** RISK_CLASSIFICATION reads `phenotype_table.wide.tsv` but never writes back to it, so `*_risk` columns are **not** in the gathered table and **not** listed in `phenotype_manifest.tsv`. To combine them, join `risk_matrix.tsv` to `phenotype_table.wide.tsv` on `sample_id`.
 
 ### Missing data
 

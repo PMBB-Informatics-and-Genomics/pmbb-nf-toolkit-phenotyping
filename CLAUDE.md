@@ -22,4 +22,4 @@
 - Scripts read input tables by the absolute paths in the resolved JSONs. Any file a script opens this way must also be a declared process input (see `with_data_files` in `main.nf` and EDA_STATS's `covariates_file`), or container engines won't mount it.
 - GATHER inputs are sorted by file name so the wide table's column order is stable; keep channels feeding snapshot-tested outputs sorted.
 - `tests/data/ehr/filter/` holds frozen outputs checked by the extended nf-test. Regenerate them (command in `tests/data/README.txt`) when GATHER or EDA output formats change.
-- Known gaps before v1.0.0 (I/O standard v0): the wide table's ID column is `sample_ID` (standard: `sample_id`); integer-coded columns are written as floats (`1.0`); no `manifest.json` is written. Each fix is a breaking output change; do them in 0.x.
+- I/O standard v0: outputs use `sample_id`; GATHER reads inputs as text so integer columns stay integers; `workflow.onComplete` writes `{outdir}/manifest.json` (run manifest), which is unrelated to `phenotype_manifest.tsv` (the per-column phenotype index).

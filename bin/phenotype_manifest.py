@@ -6,7 +6,7 @@ Usage:
     phenotype_manifest.py --result BMI.quant.tsv --config BMI.json \
                           --output BMI.manifest.tsv [--warnings BMI.warnings.txt]
 
-Writes one row per non-sample_ID column of --result:
+Writes one row per non-sample_id column of --result:
 
     column_name | phenotype | data_type | code | warnings
 
@@ -48,7 +48,7 @@ def run_phenotype_manifest(result_path, config_path, output_path, warnings_path=
     columns = pd.read_csv(result_path, sep='\t', nrows=0).columns
     rows = []
     for col in columns:
-        if col == 'sample_ID':
+        if col == 'sample_id':
             continue
         code = ''
         if data_type == 'coded':

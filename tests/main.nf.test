@@ -7,6 +7,11 @@ nextflow_pipeline {
         when { params { outdir = "$outputDir" } }
         then {
             assert workflow.success
+            def manifest = new groovy.json.JsonSlurper().parse(file("$outputDir/manifest.json"))
+            assert manifest.io_standard == 'v0'
+            assert manifest.outputs.find { it.path == 'phenotype_table.wide.tsv' }?.format == 'phenotype-table'
+            assert manifest.outputs.find { it.path == 'phenotype_manifest.tsv' }
+            assert path("$outputDir/phenotype_table.wide.tsv").readLines()[0].startsWith('sample_id\t')
             assert snapshot(
                 path("$outputDir/phenotype_table.wide.tsv"),
                 path("$outputDir/phenotype_manifest.tsv"),

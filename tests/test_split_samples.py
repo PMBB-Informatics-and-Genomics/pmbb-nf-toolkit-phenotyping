@@ -32,7 +32,7 @@ def _make_long_df(n_samples, rows_per_sample=3):
     for i in range(1, n_samples + 1):
         sid = f'P{i:04d}'
         for j in range(rows_per_sample):
-            rows.append({'sample_ID': sid, 'data_type': 'quantitative',
+            rows.append({'sample_id': sid, 'data_type': 'quantitative',
                          'phenotype': 'BMI', 'value': str(20 + i),
                          'occurrence_date': '2021-01-01'})
     return pd.DataFrame(rows)
@@ -73,18 +73,18 @@ class TestSplitSamples:
                 [pd.read_csv(f, sep='\t', dtype=str) for f in files],
                 ignore_index=True,
             )
-            assert set(collected['sample_ID'].unique()) == set(df['sample_ID'].unique())
+            assert set(collected['sample_id'].unique()) == set(df['sample_id'].unique())
 
     def test_no_sample_split_across_chunks(self):
-        """Every row for a given sample_ID must be in the same chunk."""
+        """Every row for a given sample_id must be in the same chunk."""
         with tempfile.TemporaryDirectory() as tmpdir:
             inp = os.path.join(tmpdir, 'input.tsv')
             _write_tsv(_make_long_df(20, rows_per_sample=5), inp)
             files = split_samples(inp, chunk_size=7, output_dir=tmpdir)
             for f in files:
                 chunk = pd.read_csv(f, sep='\t', dtype=str)
-                for sid, grp in chunk.groupby('sample_ID'):
-                    # All rows for this sample_ID must be in the same file
+                for sid, grp in chunk.groupby('sample_id'):
+                    # All rows for this sample_id must be in the same file
                     assert len(grp) == 5, f"Sample {sid} has split rows in {f}"
 
     def test_total_row_count_preserved(self):
@@ -125,7 +125,7 @@ class TestSplitSamples:
             assert len(files) == 3
             for f in files:
                 chunk = pd.read_csv(f, sep='\t', dtype=str)
-                assert chunk['sample_ID'].nunique() == 1
+                assert chunk['sample_id'].nunique() == 1
 
     def test_invalid_chunk_size_raises(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -140,7 +140,7 @@ class TestSplitSamples:
             pd.DataFrame({'id': ['A', 'B'], 'val': [1, 2]}).to_csv(
                 inp, sep='\t', index=False
             )
-            with pytest.raises(ValueError, match="sample_ID"):
+            with pytest.raises(ValueError, match="sample_id"):
                 split_samples(inp, chunk_size=1, output_dir=tmpdir)
 
     def test_creates_output_dir_if_missing(self):
@@ -159,8 +159,8 @@ class TestSplitSamples:
             assert len(files) >= 1
             for f in files:
                 df = pd.read_csv(f, sep='\t', dtype=str)
-                assert 'sample_ID' in df.columns
-                assert df['sample_ID'].notna().all()
+                assert 'sample_id' in df.columns
+                assert df['sample_id'].notna().all()
 
 
 # ---------------------------------------------------------------------------

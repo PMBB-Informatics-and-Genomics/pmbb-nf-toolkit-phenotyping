@@ -1,15 +1,16 @@
 [
-  {"path": "phenotype_table.wide.tsv", "format": "tsv", "columns": ["sample_ID", "<one column per phenotype output>"], "when": "run_gather and gather_format in (wide, both)"},
-  {"path": "phenotype_table.long.tsv", "format": "tsv", "columns": ["sample_ID", "phenotype", "value"], "when": "run_gather and gather_format in (long, both)"},
+  {"path": "phenotype_table.wide.tsv", "format": "phenotype-table", "columns": ["sample_id", "<one column per phenotype output>"], "when": "run_gather and gather_format in (wide, both)"},
+  {"path": "phenotype_table.long.tsv", "format": "tsv", "columns": ["sample_id", "phenotype", "value"], "when": "run_gather and gather_format in (long, both)"},
   {"path": "phenotype_manifest.tsv", "format": "tsv", "columns": ["column_name", "phenotype", "data_type", "code", "warnings"], "when": "always (adds flags with run_eda)"},
-  {"path": "phenotypes/<phenotype>.quant.tsv", "format": "tsv", "columns": ["sample_ID", "<phenotype>_<stat>"], "when": "quantitative phenotypes"},
-  {"path": "phenotypes/<phenotype>.cat.tsv", "format": "tsv", "columns": ["sample_ID", "<encoded columns>"], "when": "categorical phenotypes"},
-  {"path": "phenotypes/<column>.diag.tsv", "format": "tsv", "columns": ["sample_ID", "<column>"], "when": "coded and advanced_coded phenotypes"},
-  {"path": "risk_classification/risk_matrix.tsv", "format": "tsv", "columns": ["sample_ID", "<one column per risk rule>"], "when": "run_risk_classification"},
+  {"path": "manifest.json", "format": "json", "columns": null, "when": "every successful run (I/O standard v0 run manifest)"},
+  {"path": "phenotypes/<phenotype>.quant.tsv", "format": "tsv", "columns": ["sample_id", "<phenotype>_<stat>"], "when": "quantitative phenotypes"},
+  {"path": "phenotypes/<phenotype>.cat.tsv", "format": "tsv", "columns": ["sample_id", "<encoded columns>"], "when": "categorical phenotypes"},
+  {"path": "phenotypes/<column>.diag.tsv", "format": "tsv", "columns": ["sample_id", "<column>"], "when": "coded and advanced_coded phenotypes"},
+  {"path": "risk_classification/risk_matrix.tsv", "format": "tsv", "columns": ["sample_id", "<one column per risk rule>"], "when": "run_risk_classification"},
   {"path": "eda/eda_summary.tsv", "format": "tsv", "columns": null, "when": "run_eda"},
   {"path": "eda/eda_covariates.tsv", "format": "tsv", "columns": null, "when": "run_eda"},
   {"path": "eda/filter_suggested.yaml", "format": "yaml", "columns": null, "when": "run_eda"},
   {"path": "eda_report.zip", "format": "zip", "columns": null, "when": "run_eda"},
-  {"path": "filtered/phenotype_table.filtered.wide.tsv", "format": "tsv", "columns": ["sample_ID", "<kept columns>"], "when": "filter_config"},
+  {"path": "filtered/phenotype_table.filtered.wide.tsv", "format": "phenotype-table", "columns": ["sample_id", "<kept columns>"], "when": "filter_config"},
   {"path": "filtered/filter_log.tsv", "format": "tsv", "columns": ["column_name", "action", "reason", "n_set_na", "n_cases_set_na"], "when": "filter_config"}
 ]

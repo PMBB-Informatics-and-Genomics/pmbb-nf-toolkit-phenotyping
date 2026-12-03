@@ -12,7 +12,7 @@ from risk_classification import apply_rule, run_risk_classification
 # ── helpers ───────────────────────────────────────────────────────────────────
 
 def _series(values, name='col'):
-    """Build a float Series with sample_ID-like index."""
+    """Build a float Series with sample_id-like index."""
     return pd.Series(
         [float(v) if v is not None else np.nan for v in values],
         name=name,
@@ -261,8 +261,8 @@ def test_na_quantile_bin_preserves_na():
 # ── run_risk_classification integration ───────────────────────────────────────
 
 def test_run_risk_classification_output_has_risk_column(tmp_path):
-    """run_risk_classification writes a TSV with sample_ID and the risk column."""
-    data = {'sample_ID': ['P01', 'P02', 'P03', 'P04', 'P05',
+    """run_risk_classification writes a TSV with sample_id and the risk column."""
+    data = {'sample_id': ['P01', 'P02', 'P03', 'P04', 'P05',
                           'P06', 'P07', 'P08', 'P09', 'P10'],
             'HDL_mean': list(range(1, 11))}
     tsv = _wide_tsv(tmp_path, data)
@@ -275,14 +275,14 @@ def test_run_risk_classification_output_has_risk_column(tmp_path):
     report = str(tmp_path / 'risk_report.txt')
     run_risk_classification(tsv, config, out, report)
     df = pd.read_csv(out, sep='\t')
-    assert 'sample_ID' in df.columns
+    assert 'sample_id' in df.columns
     assert 'HDL_risk' in df.columns
     assert len(df) == 10
 
 
 def test_run_risk_classification_missing_source_col_skipped(tmp_path):
     """When source_col is absent from wide TSV, rule is skipped with a warning."""
-    data = {'sample_ID': ['P01', 'P02'], 'OTHER_mean': [1.0, 2.0]}
+    data = {'sample_id': ['P01', 'P02'], 'OTHER_mean': [1.0, 2.0]}
     tsv = _wide_tsv(tmp_path, data)
     config = _risk_config(tmp_path, [{
         'phenotype': 'HDL', 'stat': 'mean',
@@ -299,7 +299,7 @@ def test_run_risk_classification_missing_source_col_skipped(tmp_path):
 
 def test_run_risk_classification_report_written(tmp_path):
     """risk_report.txt is written and non-empty."""
-    data = {'sample_ID': ['P01', 'P02', 'P03', 'P04', 'P05',
+    data = {'sample_id': ['P01', 'P02', 'P03', 'P04', 'P05',
                           'P06', 'P07', 'P08', 'P09', 'P10'],
             'BMI_mean': list(range(1, 11))}
     tsv = _wide_tsv(tmp_path, data)

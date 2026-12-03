@@ -36,6 +36,6 @@ process EDA_STATS {
     """
     printf 'column_name\\tsource_file\\n' > eda_stats.batch.tsv
     printf 'column_name\\tsource_file\\tcase_ids\\n' > eda_cases.batch.tsv
-    printf 'sample_ID\\n' > eda_covariates.tsv
+    printf 'sample_id\\n' > eda_covariates.tsv
     """
 }

@@ -11,7 +11,7 @@ Usage:
                  [--cases_output batch.cases.tsv] \
                  [--covariates_output eda_covariates.tsv]
 
-Writes one row per non-sample_ID column of every input (see STATS_COLUMNS).
+Writes one row per non-sample_id column of every input (see STATS_COLUMNS).
 Metrics are cheap and computed for every column; eda_report.py turns them into
 flags and decides which columns get a (costly) ydata profile.
 
@@ -28,7 +28,7 @@ else the union of covariate samples, else each file's own rows — quantitative
 results only list measured samples, so without a universe their missingness
 reads as 0.
 
---covariates_output writes the discretized covariate table (sample_ID + one
+--covariates_output writes the discretized covariate table (sample_id + one
 level column per covariate) — the same level codes the report uses, so the
 filter step (filter_phenotypes.py) applies restrictions against identical levels.
 """
@@ -70,11 +70,11 @@ def file_data_type(path):
 
 
 def read_result(path):
-    """Read a result TSV indexed by sample_ID (all value columns numeric)."""
-    df = pd.read_csv(path, sep='\t', dtype={'sample_ID': str})
-    if 'sample_ID' not in df.columns:
+    """Read a result TSV indexed by sample_id (all value columns numeric)."""
+    df = pd.read_csv(path, sep='\t', dtype={'sample_id': str})
+    if 'sample_id' not in df.columns:
         return None
-    df = df.drop_duplicates('sample_ID').set_index('sample_ID')
+    df = df.drop_duplicates('sample_id').set_index('sample_id')
     return df.apply(pd.to_numeric, errors='coerce')
 
 
@@ -104,7 +104,7 @@ def _fmt_level(v):
 
 def load_covariates(cov_paths, eda_cfg):
     """
-    Build the covariate table (sample_ID index, one discretized column each).
+    Build the covariate table (sample_id index, one discretized column each).
 
     Returns (covariates DataFrame, {covariate column: source result basename}).
     """
@@ -130,12 +130,12 @@ def load_covariates(cov_paths, eda_cfg):
     cov_file = settings.get('covariates_file')
     if cov_file:
         sep, engine = resolve_sep(filepath=cov_file)
-        id_col = eda_cfg.get('sample_id_col', 'sample_ID')
+        id_col = eda_cfg.get('sample_id_col', 'sample_id')
         ext = pd.read_csv(cov_file, sep=sep, engine=engine, dtype=str)
         if id_col not in ext.columns:
             raise ValueError(f"covariates_file {cov_file}: no '{id_col}' column")
         ext = ext.drop_duplicates(id_col).set_index(id_col)
-        ext.index.name = 'sample_ID'
+        ext.index.name = 'sample_id'
         cols = settings.get('covariates_file_cols') or list(ext.columns)
         ext = ext[cols]
         for col in cols:
@@ -377,7 +377,7 @@ def run_eda_stats(input_paths, eda_config_path, output_path, covariate_paths=Non
         print('WARNING: no covariates — separation and missing-by-covariate '
               'metrics skipped', file=sys.stderr)
     if covariates_output:
-        cov.rename_axis('sample_ID').reset_index().to_csv(
+        cov.rename_axis('sample_id').reset_index().to_csv(
             covariates_output, sep='\t', index=False)
 
     universe = None
@@ -397,7 +397,7 @@ def run_eda_stats(input_paths, eda_config_path, output_path, covariate_paths=Non
             continue
         df = read_result(path)
         if df is None:
-            print(f'WARNING: {path} has no sample_ID column — skipping', file=sys.stderr)
+            print(f'WARNING: {path} has no sample_id column — skipping', file=sys.stderr)
             continue
         file_rows = compute_file_stats(df, source_file, data_type, cov, cov_sources,
                                        settings, universe)

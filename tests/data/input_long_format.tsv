@@ -1,4 +1,4 @@
-sample_ID	concept	phenotype	value	occurrence_date
+sample_id	concept	phenotype	value	occurrence_date
 P001	ICD10	ICD10	N80.0	2020-01-15
 P001	ICD9	ICD9	617	2018-03-22
 P001	ICD10	ICD10	F84.0	2015-07-10

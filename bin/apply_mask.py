@@ -47,7 +47,7 @@ def _merge_intervals(intervals: list) -> list:
 def _build_sample_windows(mask_df: pd.DataFrame, event_types: list) -> dict:
     """
     Filter mask_df to event_types, then merge all windows per sample.
-    Returns {sample_ID: [(start_date, end_date), ...]} with merged intervals.
+    Returns {sample_id: [(start_date, end_date), ...]} with merged intervals.
     Duplicate rows are collapsed via interval merging.
     """
     filtered = mask_df[mask_df['event_type'].isin(event_types)].copy()
@@ -59,7 +59,7 @@ def _build_sample_windows(mask_df: pd.DataFrame, event_types: list) -> dict:
     filtered = filtered.dropna(subset=['window_start', 'window_end'])
 
     result = {}
-    for sid, grp in filtered.groupby('sample_ID'):
+    for sid, grp in filtered.groupby('sample_id'):
         intervals = list(zip(grp['window_start'], grp['window_end']))
         result[sid] = _merge_intervals(intervals)
     return result
@@ -75,7 +75,7 @@ def _mask_rows(df: pd.DataFrame, sample_windows: dict) -> pd.DataFrame:
 
     # Build a windows DataFrame for vectorized merge
     win_rows = [
-        {'sample_ID': sid, '_ws': s, '_we': e}
+        {'sample_id': sid, '_ws': s, '_we': e}
         for sid, windows in sample_windows.items()
         for s, e in windows
     ]
@@ -85,7 +85,7 @@ def _mask_rows(df: pd.DataFrame, sample_windows: dict) -> pd.DataFrame:
         _date=pd.to_datetime(df['occurrence_date'], errors='coerce').dt.date,
         _idx=df.index,
     )
-    merged = df2.merge(win_df, on='sample_ID', how='left')
+    merged = df2.merge(win_df, on='sample_id', how='left')
     in_window = (merged['_date'] >= merged['_ws']) & (merged['_date'] <= merged['_we'])
     drop_idx = set(merged.loc[in_window, '_idx'])
 
@@ -134,9 +134,9 @@ def run_apply_mask(
     try:
         mask_df = pd.read_csv(mask_intervals_path, sep='\t', dtype=str)
     except pd.errors.EmptyDataError:
-        mask_df = pd.DataFrame(columns=['sample_ID', 'event_type', 'window_start', 'window_end'])
+        mask_df = pd.DataFrame(columns=['sample_id', 'event_type', 'window_start', 'window_end'])
 
-    required_mask_cols = {'sample_ID', 'event_type', 'window_start', 'window_end'}
+    required_mask_cols = {'sample_id', 'event_type', 'window_start', 'window_end'}
     if not required_mask_cols.issubset(mask_df.columns):
         missing = required_mask_cols - set(mask_df.columns)
         raise ValueError(f'mask_intervals.tsv is missing columns: {missing}')
@@ -145,7 +145,7 @@ def run_apply_mask(
 
     df = pd.read_csv(long_tsv_path, sep='\t', dtype=str)
 
-    required_long_cols = {'sample_ID', 'occurrence_date'}
+    required_long_cols = {'sample_id', 'occurrence_date'}
     if not required_long_cols.issubset(df.columns):
         missing = required_long_cols - set(df.columns)
         raise ValueError(f'Input long.tsv is missing columns: {missing}')

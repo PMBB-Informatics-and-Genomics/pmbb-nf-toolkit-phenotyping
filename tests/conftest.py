@@ -23,7 +23,7 @@ def test_data_dir():
 def minimal_long_df():
     """Minimal canonical long-format DataFrame for unit testing."""
     return pd.DataFrame({
-        'sample_ID': ['P001', 'P001', 'P002', 'P003'],
+        'sample_id': ['P001', 'P001', 'P002', 'P003'],
         'data_type':   ['ICD10', 'quantitative', 'ICD10', 'quantitative'],
         'phenotype': ['N80.0', 'BMI', 'N80.1', 'BMI'],
         'value':     ['N80.0', '28.4', 'N80.1', '31.7'],
@@ -35,7 +35,7 @@ def minimal_long_df():
 def quant_df():
     """Small quantitative DataFrame with a clear outlier for filtering tests."""
     return pd.DataFrame({
-        'sample_ID': [f'P{i:03d}' for i in range(1, 11)],
+        'sample_id': [f'P{i:03d}' for i in range(1, 11)],
         'data_type':   ['quantitative'] * 10,
         'phenotype': ['ALT'] * 10,
         'value':     ['20.0', '25.0', '22.0', '18.0', '30.0',

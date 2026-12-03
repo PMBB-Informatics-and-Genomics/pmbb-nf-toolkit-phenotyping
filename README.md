@@ -93,17 +93,20 @@ Under `--outdir`:
 
 | Path | When | Contents |
 |---|---|---|
-| `phenotype_table.wide.tsv` | `--run_gather` | `sample_ID` plus every phenotype column, sorted by `sample_ID` |
-| `phenotype_table.long.tsv` | `--gather_format long\|both` | `sample_ID`, `phenotype`, `value` |
+| `phenotype_table.wide.tsv` | `--run_gather` | `sample_id` plus every phenotype column, sorted by `sample_id` |
+| `phenotype_table.long.tsv` | `--gather_format long\|both` | `sample_id`, `phenotype`, `value` |
 | `phenotype_manifest.tsv` | always | one row per output column: `column_name`, `phenotype`, `data_type`, `code`, `warnings` (+ `flags` with `--run_eda`) |
 | `phenotypes/` | always | one TSV per phenotype (`*.quant.tsv`, `*.cat.tsv`, `*.diag.tsv`) and per-type reports |
 | `long_format/`, `configs/` | always | preprocessed long-format TSVs and the resolved per-phenotype settings |
 | `risk_classification/` | `--run_risk_classification` | `risk_matrix.tsv`, `risk_report.txt` |
 | `eda/`, `eda_report.zip` | `--run_eda` | QC report, flags, restriction suggestions, `filter_suggested.yaml` |
 | `filtered/` | `--filter_config` | filtered wide table and manifest, `filter_log.tsv`, `filter_config_used.yaml` |
+| `manifest.json` | every successful run | run manifest: pipeline, version, I/O standard, start time, params, list of output files |
 | `pipeline_report.html`, `pipeline_timeline.html` | always | Nextflow execution report and timeline |
 
-Columns of the wide table appear in a fixed order (by per-phenotype file name). Details for every file: [docs/usage.md](docs/usage.md#outputs).
+The wide tables follow the [phenotype table standard (v0)](https://github.com/PMBB-Informatics-and-Genomics/pmbb-geno-pheno-toolkit/blob/main/standards/v0/phenotype-table.md): `sample_id` first, binary and coded columns as `1`/`0`, missing values as empty cells, rows sorted by `sample_id`. Columns appear in a fixed order (by per-phenotype file name). **Coded columns and `0`:** with `missing_as_control: true` and a `--sample_list` roster, a sample with no matching code gets `0`, meaning "code not recorded", not a clinically confirmed control (the standard asks pipelines to say so). Without `missing_as_control`, those samples are empty. `advanced_coded` phenotypes apply their own control exclusions (`control_exclude`).
+
+`manifest.json` follows [`manifest.schema.json`](https://github.com/PMBB-Informatics-and-Genomics/pmbb-geno-pheno-toolkit/blob/main/standards/v0/manifest.schema.json). It is separate from `phenotype_manifest.tsv`, which indexes every phenotype column. Details for every file: [docs/usage.md](docs/usage.md#outputs).
 
 ## Profiles and platforms
 
@@ -132,6 +135,9 @@ From the pre-release `pmbb-nf-toolkit-phenotyping-dev` versions:
 - `--chunk_size` was removed; it never had an effect.
 - The container is `pennbiobank/phenotyping:<version>`; the local `pmbb-phenotyping` image names are gone.
 - Columns of `phenotype_table.wide.tsv` now come in a fixed order instead of task-completion order.
+- The sample ID column in every output is now `sample_id` (was `sample_ID`), per I/O standard v0. The default ID column of an EDA `covariates_file` is `sample_id` too; set `eda.sample_id_col` if yours differs.
+- Binary and coded columns in the wide tables are written as `1`/`0` (were `1.0`/`0.0` when a column had missing values).
+- Every successful run writes `manifest.json` to `--outdir`.
 
 If this pipeline was moved to a new repository or reset (a "swap") and you previously pulled it with Nextflow, the cached copy may be stale. Clear it before running again:
 

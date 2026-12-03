@@ -14,7 +14,7 @@ For each quantitative phenotype:
   4. Combine all phenotypes into a wide-format output (one row per sample)
 
 Output columns:
-  sample_ID | {output_name}_mean | {output_name}_median | ... | {output_name}_bin
+  sample_id | {output_name}_mean | {output_name}_median | ... | {output_name}_bin
 
 Usage:
   basic_quantitative.py --input long_format.tsv --output summary.tsv [options]
@@ -170,7 +170,7 @@ STAT_FNS = {
 
 def per_sample_stat(df, stat):
     """
-    Compute one stat per sample from rows with sample_ID, _numeric, occurrence_date.
+    Compute one stat per sample from rows with sample_id, _numeric, occurrence_date.
 
     first / last take the value at the earliest / latest occurrence_date; rows
     without a parseable date are skipped, and same-date ties keep table order.
@@ -178,16 +178,16 @@ def per_sample_stat(df, stat):
     if stat in DATED_STATS:
         dates = pd.to_datetime(df['occurrence_date'], errors='coerce', format='mixed')
         dated = df.assign(_date=dates).dropna(subset=['_date']).sort_values('_date', kind='stable')
-        grouped = dated.groupby('sample_ID')['_numeric']
+        grouped = dated.groupby('sample_id')['_numeric']
         return grouped.first() if stat == 'first' else grouped.last()
-    return df.groupby('sample_ID')['_numeric'].agg(STAT_FNS[stat])
+    return df.groupby('sample_id')['_numeric'].agg(STAT_FNS[stat])
 
 
 def aggregate_phenotype(long_df, pheno_name, cfg):
     """
     Aggregate one quantitative phenotype to per-sample summary statistics.
 
-    Returns a DataFrame with sample_ID as index and stat columns named
+    Returns a DataFrame with sample_id as index and stat columns named
     '{output_name}_{stat}', plus optionally '{output_name}_bin'.
     """
     subset = long_df[long_df['phenotype'] == pheno_name].copy()
@@ -199,12 +199,12 @@ def aggregate_phenotype(long_df, pheno_name, cfg):
     qcut_bins   = cfg['qcut_bins']
 
     if subset.empty:
-        return pd.DataFrame(columns=['sample_ID'])
+        return pd.DataFrame(columns=['sample_id'])
 
     # Per-sample aggregation
-    grouped = subset.groupby('sample_ID')['_numeric']
+    grouped = subset.groupby('sample_id')['_numeric']
     result = pd.DataFrame(index=grouped.groups.keys())
-    result.index.name = 'sample_ID'
+    result.index.name = 'sample_id'
 
     for stat in stats:
         col = f'{output_name}_{stat}'
@@ -274,21 +274,21 @@ def run_basic_quantitative(long_tsv, config_path, output_path):
     df = df.dropna(subset=['_numeric'])
 
     if df.empty:
-        pd.DataFrame(columns=['sample_ID']).to_csv(output_path, sep='\t', index=False)
+        pd.DataFrame(columns=['sample_id']).to_csv(output_path, sep='\t', index=False)
         return
 
-    grouped = df.groupby('sample_ID')
+    grouped = df.groupby('sample_id')
     counts = grouped.size()
-    result = pd.DataFrame({'sample_ID': df['sample_ID'].unique()})
+    result = pd.DataFrame({'sample_id': df['sample_id'].unique()})
 
     for stat in stats:
         col = f'{output_name}_{stat}'
         per_sample = per_sample_stat(df, stat).rename(col)
-        result = result.merge(per_sample.reset_index(), on='sample_ID', how='left')
+        result = result.merge(per_sample.reset_index(), on='sample_id', how='left')
 
     # Apply min_occurrences: set all stat cols to NA for under-threshold samples
     stat_cols = [f'{output_name}_{s}' for s in stats]
-    low_occ = result['sample_ID'].map(counts).fillna(0) < min_occ
+    low_occ = result['sample_id'].map(counts).fillna(0) < min_occ
     result.loc[low_occ, stat_cols] = pd.NA
 
     # Quantile binning on first stat
@@ -356,7 +356,7 @@ def _legacy_main():
         pheno_list = sorted(quant_df['phenotype'].dropna().unique().tolist()) if not quant_df.empty else []
 
     # ---- All samples present in input (for a complete output roster) ----
-    all_samples = df['sample_ID'].dropna().unique()
+    all_samples = df['sample_id'].dropna().unique()
 
     # ---- Aggregate each phenotype ----
     report_lines = [
@@ -367,7 +367,7 @@ def _legacy_main():
         '',
     ]
 
-    all_results = [pd.DataFrame({'sample_ID': all_samples})]
+    all_results = [pd.DataFrame({'sample_id': all_samples})]
 
     for pheno in pheno_list:
         cfg = resolve_pheno_config(pheno, params, cli_stats, cli_qcut)
@@ -380,7 +380,7 @@ def _legacy_main():
         pheno_result = aggregate_phenotype(quant_df, pheno, cfg)
         n_samples = len(pheno_result)
 
-        stat_cols = [c for c in pheno_result.columns if c != 'sample_ID']
+        stat_cols = [c for c in pheno_result.columns if c != 'sample_id']
         report_lines.append(
             f'  {pheno} → {cfg["output_name"]}: {n_samples} samples with data, '
             f'columns={stat_cols}, bins={cfg["qcut_bins"]}'
@@ -389,10 +389,10 @@ def _legacy_main():
         if not pheno_result.empty:
             all_results.append(pheno_result)
 
-    # ---- Merge all phenotypes on sample_ID (outer join to keep all samples) ----
+    # ---- Merge all phenotypes on sample_id (outer join to keep all samples) ----
     summary = all_results[0]
     for part in all_results[1:]:
-        summary = summary.merge(part, on='sample_ID', how='left')
+        summary = summary.merge(part, on='sample_id', how='left')
 
     # ---- Write output ----
     print(f"Writing output: {args.output} ({len(summary)} rows × {len(summary.columns)} cols)",

@@ -8,7 +8,7 @@ occurrence_date + offset_after] windows. Overlapping windows per sample per
 event type are merged.
 
 Output: mask_intervals.tsv with columns:
-    sample_ID, event_type, window_start, window_end
+    sample_id, event_type, window_start, window_end
 
 NOTE: This module always reads raw (unmasked) long.tsvs. Event window computation
 is intentionally based on unmasked data — see Solution 1 in design docs.
@@ -34,7 +34,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from icd_utils import normalize_patterns, code_matches_pattern, build_prefix_index
 
 
-_SCHEMA = ['sample_ID', 'event_type', 'window_start', 'window_end']
+_SCHEMA = ['sample_id', 'event_type', 'window_start', 'window_end']
 
 
 def _code_from_path(tsv_path: str) -> str:
@@ -148,10 +148,10 @@ def run_event_mask(
             continue
 
         # Read matching TSVs, compute windows per sample
-        sample_intervals: dict = {}  # {sample_ID: [(start, end), ...]}
+        sample_intervals: dict = {}  # {sample_id: [(start, end), ...]}
         for tsv_path in matching_tsvs:
             df = pd.read_csv(tsv_path, sep='\t', dtype=str)
-            if 'sample_ID' not in df.columns or 'occurrence_date' not in df.columns:
+            if 'sample_id' not in df.columns or 'occurrence_date' not in df.columns:
                 print(f'WARNING: {tsv_path} missing required columns; skipping.', file=sys.stderr)
                 continue
 
@@ -161,14 +161,14 @@ def run_event_mask(
                 continue
             df['_start'] = df['_date'].dt.date.apply(lambda d: d + timedelta(days=offset_before))
             df['_end']   = df['_date'].dt.date.apply(lambda d: d + timedelta(days=offset_after))
-            for sid, grp in df.groupby('sample_ID'):
+            for sid, grp in df.groupby('sample_id'):
                 sample_intervals.setdefault(sid, []).extend(zip(grp['_start'], grp['_end']))
 
         # Merge overlapping windows per sample for this event type
         for sid, intervals in sample_intervals.items():
             for start, end in _merge_intervals(intervals):
                 all_rows.append({
-                    'sample_ID': sid,
+                    'sample_id': sid,
                     'event_type': event_name,
                     'window_start': start.isoformat(),
                     'window_end': end.isoformat(),

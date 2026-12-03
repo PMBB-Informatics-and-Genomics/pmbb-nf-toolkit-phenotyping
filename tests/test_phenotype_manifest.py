@@ -10,7 +10,7 @@ from phenotype_manifest import run_phenotype_manifest, MANIFEST_COLUMNS
 
 def _write(tmp_path, name, columns, cfg):
     result = tmp_path / f'{name}.tsv'
-    pd.DataFrame(columns=['sample_ID'] + columns).to_csv(result, sep='\t', index=False)
+    pd.DataFrame(columns=['sample_id'] + columns).to_csv(result, sep='\t', index=False)
     cfg_path = tmp_path / f'{name}.json'
     cfg_path.write_text(json.dumps(cfg))
     out = tmp_path / f'{name}.manifest.tsv'
@@ -67,7 +67,7 @@ def test_advanced_coded_warnings_column(tmp_path):
     warn = tmp_path / 'HCC.warnings.txt'
     warn.write_text("case_codes pattern 'K74.6' matched no codes (data has K74.60)\n0 cases\n")
     result = tmp_path / 'HCC.tsv'
-    pd.DataFrame(columns=['sample_ID', 'HCC']).to_csv(result, sep='\t', index=False)
+    pd.DataFrame(columns=['sample_id', 'HCC']).to_csv(result, sep='\t', index=False)
     cfg_path = tmp_path / 'HCC.json'
     cfg_path.write_text(json.dumps({'phenotype_name': 'HCC', 'data_type': 'advanced_coded'}))
     out = tmp_path / 'HCC.manifest.tsv'

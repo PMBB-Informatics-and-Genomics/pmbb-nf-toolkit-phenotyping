@@ -13,7 +13,7 @@ from apply_mask import run_apply_mask
 # ---------------------------------------------------------------------------
 
 def _write_long_tsv(tmp_path, rows, filename='pheno.long.tsv'):
-    """rows: list of dicts with keys sample_ID, data_type, phenotype, value, occurrence_date"""
+    """rows: list of dicts with keys sample_id, data_type, phenotype, value, occurrence_date"""
     df = pd.DataFrame(rows)
     p = tmp_path / filename
     df.to_csv(p, sep='\t', index=False)
@@ -21,7 +21,7 @@ def _write_long_tsv(tmp_path, rows, filename='pheno.long.tsv'):
 
 
 def _write_mask_intervals(tmp_path, rows, filename='mask_intervals.tsv'):
-    """rows: list of dicts with keys sample_ID, event_type, window_start, window_end"""
+    """rows: list of dicts with keys sample_id, event_type, window_start, window_end"""
     df = pd.DataFrame(rows)
     p = tmp_path / filename
     df.to_csv(p, sep='\t', index=False)
@@ -42,7 +42,7 @@ def _write_config(tmp_path, event_mask=None, date_col='ENCOUNTER_DATE'):
 
 def _make_row(sid, date_str, value='7.5'):
     return {
-        'sample_ID': sid, 'data_type': 'quantitative', 'phenotype': 'HbA1c',
+        'sample_id': sid, 'data_type': 'quantitative', 'phenotype': 'HbA1c',
         'value': value, 'occurrence_date': date_str,
     }
 
@@ -59,7 +59,7 @@ def test_row_within_window_filtered(tmp_path):
     """Row with date inside the mask window is removed."""
     long_tsv = _write_long_tsv(tmp_path, [_make_row('P001', '2021-06-15')])
     intervals = _write_mask_intervals(tmp_path, [{
-        'sample_ID': 'P001', 'event_type': 'preg',
+        'sample_id': 'P001', 'event_type': 'preg',
         'window_start': '2021-01-01', 'window_end': '2021-12-31',
     }])
     cfg = _write_config(tmp_path)
@@ -73,7 +73,7 @@ def test_row_outside_window_kept(tmp_path):
     """Row with date outside all mask windows is kept."""
     long_tsv = _write_long_tsv(tmp_path, [_make_row('P001', '2023-03-01')])
     intervals = _write_mask_intervals(tmp_path, [{
-        'sample_ID': 'P001', 'event_type': 'preg',
+        'sample_id': 'P001', 'event_type': 'preg',
         'window_start': '2021-01-01', 'window_end': '2021-12-31',
     }])
     cfg = _write_config(tmp_path)
@@ -92,7 +92,7 @@ def test_window_boundaries_are_inclusive(tmp_path):
         _make_row('P001', '2022-01-01'),   # one day after   → kept
     ])
     intervals = _write_mask_intervals(tmp_path, [{
-        'sample_ID': 'P001', 'event_type': 'preg',
+        'sample_id': 'P001', 'event_type': 'preg',
         'window_start': '2021-01-01', 'window_end': '2021-12-31',
     }])
     cfg = _write_config(tmp_path)
@@ -107,7 +107,7 @@ def test_sample_not_in_mask_unaffected(tmp_path):
     """Samples with no mask windows pass through untouched."""
     long_tsv = _write_long_tsv(tmp_path, [_make_row('P002', '2021-06-15')])
     intervals = _write_mask_intervals(tmp_path, [{
-        'sample_ID': 'P001', 'event_type': 'preg',
+        'sample_id': 'P001', 'event_type': 'preg',
         'window_start': '2021-01-01', 'window_end': '2021-12-31',
     }])
     cfg = _write_config(tmp_path)
@@ -121,7 +121,7 @@ def test_no_real_dates_copies_input_unchanged(tmp_path):
     """date_col is null → masking skipped, input copied to output as-is with a warning."""
     long_tsv = _write_long_tsv(tmp_path, [_make_row('P001', '2024-01-01')])
     intervals = _write_mask_intervals(tmp_path, [{
-        'sample_ID': 'P001', 'event_type': 'preg',
+        'sample_id': 'P001', 'event_type': 'preg',
         'window_start': '2023-01-01', 'window_end': '2025-01-01',
     }])
     cfg = _write_config(tmp_path, date_col=None)  # no real dates
@@ -136,7 +136,7 @@ def test_event_type_not_in_phenotype_mask_ignored(tmp_path):
     """Intervals for event types not listed in phenotype's event_mask are ignored."""
     long_tsv = _write_long_tsv(tmp_path, [_make_row('P001', '2021-06-15')])
     intervals = _write_mask_intervals(tmp_path, [{
-        'sample_ID': 'P001', 'event_type': 'OTHER_EVENT',  # phenotype only masks 'preg'
+        'sample_id': 'P001', 'event_type': 'OTHER_EVENT',  # phenotype only masks 'preg'
         'window_start': '2021-01-01', 'window_end': '2021-12-31',
     }])
     cfg = _write_config(tmp_path, event_mask=['preg'])
@@ -154,9 +154,9 @@ def test_multiple_event_types_pooled_and_merged(tmp_path):
         _make_row('P001', '2023-01-01'),  # outside all → kept
     ])
     intervals = _write_mask_intervals(tmp_path, [
-        {'sample_ID': 'P001', 'event_type': 'preg',
+        {'sample_id': 'P001', 'event_type': 'preg',
          'window_start': '2021-01-01', 'window_end': '2021-06-30'},
-        {'sample_ID': 'P001', 'event_type': 'loss',
+        {'sample_id': 'P001', 'event_type': 'loss',
          'window_start': '2021-07-01', 'window_end': '2021-12-31'},
     ])
     cfg = _write_config(tmp_path, event_mask=['preg', 'loss'])
@@ -180,13 +180,13 @@ def test_output_schema_matches_input(tmp_path):
 
 
 def test_duplicate_windows_in_mask_intervals_handled(tmp_path):
-    """Duplicate (sample_ID, event_type, window) rows in mask_intervals are merged correctly."""
+    """Duplicate (sample_id, event_type, window) rows in mask_intervals are merged correctly."""
     long_tsv = _write_long_tsv(tmp_path, [_make_row('P001', '2021-06-15')])
     # Same window appears twice — should still filter the row exactly once
     intervals = _write_mask_intervals(tmp_path, [
-        {'sample_ID': 'P001', 'event_type': 'preg',
+        {'sample_id': 'P001', 'event_type': 'preg',
          'window_start': '2021-01-01', 'window_end': '2021-12-31'},
-        {'sample_ID': 'P001', 'event_type': 'preg',
+        {'sample_id': 'P001', 'event_type': 'preg',
          'window_start': '2021-01-01', 'window_end': '2021-12-31'},
     ])
     cfg = _write_config(tmp_path)
@@ -206,7 +206,7 @@ def test_self_masking_still_filters_correctly(tmp_path):
         _make_row('P001', '2023-01-01'),   # outside → kept
     ])
     intervals = _write_mask_intervals(tmp_path, [{
-        'sample_ID': 'P001', 'event_type': 'preg',
+        'sample_id': 'P001', 'event_type': 'preg',
         'window_start': '2021-01-01', 'window_end': '2021-12-31',
     }])
     cfg = _write_config(tmp_path)
@@ -224,7 +224,7 @@ def test_non_default_index_filtered_correctly(tmp_path):
     rows = [_make_row('P001', '2021-06-15'), _make_row('P001', '2023-01-01')]
     long_tsv = _write_long_tsv(tmp_path, rows)
     intervals = _write_mask_intervals(tmp_path, [{
-        'sample_ID': 'P001', 'event_type': 'preg',
+        'sample_id': 'P001', 'event_type': 'preg',
         'window_start': '2021-01-01', 'window_end': '2021-12-31',
     }])
 
