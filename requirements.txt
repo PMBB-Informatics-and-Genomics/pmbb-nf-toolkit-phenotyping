@@ -1,6 +1,6 @@
 # Same versions as docker/environment.yml (CI pytest job)
 numpy==2.4.6
-pandas==3.1.2
+pandas==2.3.3
 PyYAML==6.0.3
 scipy==1.17.1
 fg-data-profiling==4.20.0
