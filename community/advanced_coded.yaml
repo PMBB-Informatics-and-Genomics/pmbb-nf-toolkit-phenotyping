@@ -190,7 +190,7 @@ phenotypes:
     sources:
       ICD10:
         from_phenotype: ICD10
-        case_codes: ['I48', 'I48.0', 'I48.1', 'I48.2', 'I48.4', 'I48.4', 'I48.9']
+        case_codes: ['I48']   # bare code = I48 and every subcode (I48.0 ... I48.92)
 
   # Attention Deficit Hyperactivity Disorder
   ADHD:
