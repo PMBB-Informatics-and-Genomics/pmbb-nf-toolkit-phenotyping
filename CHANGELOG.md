@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-phenotyping-next/compare/v0.1.0...v0.1.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* **docker:** put the conda env on PATH so Singularity tasks find python and ps ([#6](https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-phenotyping-next/issues/6)) ([90d427d](https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-phenotyping-next/commit/90d427da0961e8021dc8928f89c1d8e15ea92c19))
+
 ## 0.1.0 (2026-12-03)
 
 
