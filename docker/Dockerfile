@@ -6,7 +6,7 @@ RUN micromamba install -y -n base -f /tmp/environment.yml && micromamba clean -a
 # entrypoint, but Singularity/Apptainer (`singularity exec`) skips the entrypoint, so without
 # this Nextflow tasks find neither `python` nor `ps` (which Nextflow needs for task metrics).
 ENV PATH=/opt/conda/bin:$PATH
-# Smoke test: every import the bin/ scripts need
-RUN micromamba run -n base python -c "import pandas, numpy, yaml, scipy, data_profiling; print('ok')"
-# Same tools without micromamba activation (exec form skips the activating SHELL), as Singularity runs them
-RUN ["/bin/sh", "-c", "command -v python ps && python -c 'import pandas, yaml'"]
+# Smoke test, last. Exec form skips micromamba's activating SHELL, so this runs the way
+# Singularity does; the shared CI runs it again without the entrypoint, as a non-root user.
+COPY smoke.sh /usr/local/bin/nftk-smoke
+RUN ["/bin/sh", "/usr/local/bin/nftk-smoke"]
