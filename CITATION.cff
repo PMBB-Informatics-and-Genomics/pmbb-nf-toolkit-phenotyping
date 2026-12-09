@@ -5,5 +5,9 @@ authors:
   - family-names: Rodriguez
     given-names: Zachary
     affiliation: University of Pennsylvania
+    orcid: https://orcid.org/0000-0002-4591-803X
+  - name: Penn Medicine BioBank
 repository-code: https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-phenotyping
 license: MIT
+abstract: >-
+  Nextflow pipeline that builds analysis-ready quantitative, categorical and ICD-coded phenotype tables from biobank EHR extracts. Part of the PMBB nf-toolkit.
