@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-phenotyping-next/compare/v0.1.1...v0.1.2) (2026-12-09)
+
+
+### Bug Fixes
+
+* **community:** AFib case codes to the bare I48 ([#8](https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-phenotyping-next/issues/8)) ([1e8b78b](https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-phenotyping-next/commit/1e8b78bff18d7c67c2e5c7ea0d7a561f15c4a272))
+
 ## [0.1.1](https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-phenotyping-next/compare/v0.1.0...v0.1.1) (2026-12-08)
 
 
