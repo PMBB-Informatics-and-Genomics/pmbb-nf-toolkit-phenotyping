@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.0](https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-phenotyping/compare/v0.1.2...v1.0.0) (2026-12-10)
+
+
+### Miscellaneous Chores
+
+* release 1.0.0 ([#11](https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-phenotyping/issues/11)) ([0550e81](https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-phenotyping/commit/0550e810e2540f702c1f3b3c0acd8900bbec49d4))
+
 ## [0.1.2](https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-phenotyping-next/compare/v0.1.1...v0.1.2) (2026-12-09)
 
 
