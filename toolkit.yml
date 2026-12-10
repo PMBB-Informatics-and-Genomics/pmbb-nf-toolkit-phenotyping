@@ -4,5 +4,5 @@ description: Builds analysis-ready quantitative, categorical and ICD-coded pheno
 image: pennbiobank/phenotyping
 platforms_tested: [local-docker]
 io_standard: v0
-doi: null
-zenodo_concept_id: null
+doi: 10.5281/zenodo.25068447
+zenodo_concept_id: 25068447
