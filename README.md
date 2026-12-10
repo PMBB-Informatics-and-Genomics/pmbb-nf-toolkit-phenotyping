@@ -129,6 +129,11 @@ The test data in [`tests/data`](tests/data) is fully synthetic (made-up sample I
 
 ## Upgrading
 
+From the legacy `pmbb-nf-toolkit-phenotyping` (versions before v1.0.0, now archived as `pmbb-nf-toolkit-phenotyping-legacy`):
+
+- This repository replaced the legacy one under the same name at v1.0.0. Nextflow keeps the old history in its cache, so run `nextflow drop PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-phenotyping` once before `nextflow run ... -r v1.0.0`.
+- Pin a release with `-r vX.Y.Z`. The legacy tags remain in `pmbb-nf-toolkit-phenotyping-legacy`.
+
 From the pre-release `pmbb-nf-toolkit-phenotyping-dev` versions:
 
 - `--output_dir` is now `--outdir`. The pipeline stops with an error if `--output_dir` is set.
